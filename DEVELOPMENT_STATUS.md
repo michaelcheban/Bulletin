@@ -12,7 +12,7 @@ Functional local-first initial release, with a production build and focused auto
 - PDF import validation (PDF type, 200 MB cap), source preservation in browser storage, PDF.js page render with stale-task cancellation and page-proxy cleanup, thumbnails, page navigation, zoom, text search, and metadata display.
 - Untouched export path downloads the stored source bytes without rebuilding the PDF.
 - Edited-export failures distinguish protected/encrypted inputs from general parse failures and keep original download/print guidance visible without modifying source bytes.
-- Fixed-position source text run selection plus overlay add/edit/style/cover/export, pointer drag, resize handle and keyboard width adjustment, and bounded undo/redo; unrelated page coordinates are not reflowed. Overlay edits autosave to local browser storage.
+- Fixed-position source text run selection plus overlay add/edit/style/cover/export, pointer drag, resize handle and keyboard width adjustment, original-versus-edited view toggle, and bounded undo/redo; unrelated page coordinates are not reflowed. Overlay edits autosave to local browser storage.
 - `.bulletin` JSON package export/import. Browser-local documents now use IndexedDB with migration from the earlier localStorage library and a quota-limited fallback. Browser check reloaded both migrated local PDFs successfully.
 - Standard page selection, 2/4-up output, booklet imposition with four-page padding, and text-based blank-page skip.
 - Pages Function with Access JWT signature/issuer/audience validation and per-subject D1/R2-scoped list/upload/download/delete operations; tests reject missing Access assertions and missing bindings.
@@ -23,7 +23,7 @@ Functional local-first initial release, with a production build and focused auto
 
 - Verify encrypted and malformed PDFs through actual sample files; confirm rapid page/zoom changes do not let stale renders overwrite the canvas in a longer document stress run.
 - Add or improve editor support for modifying original text/image/vector objects. Current editor adds text overlays; it is not the required full object conversion/editor.
-- Add source text highlight refinement, font embedding/missing-font handling, and original-versus-edited comparison tooling. Drag movement, resize, and bounded undo/redo are implemented; automated tests cover the geometry helpers.
+- Add source text highlight refinement and font embedding/missing-font handling. Drag movement, resize, original comparison toggle, and bounded undo/redo are implemented; automated tests cover the geometry and comparison helpers.
 - Implement document versions/recovery and template support.
 - Cloudflare Pages project and D1 database/migration are created. R2 is waiting on Cloudflare checkout, which requires accepting terms and authorizing a payment method for recurring charges after free limits; nothing was submitted. Cloudflare Access is not configured, the site is not deployed, and the UI does not yet call the cloud API.
 - The public `Bulletin` repository has MIT licensing, installation/self-hosting guidance, dependency notices, privacy-checked Git history, and GitHub Actions checks. Verify the latest workflow after pushing the current changes.

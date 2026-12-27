@@ -5,7 +5,7 @@
 ## Features
 
 - Import and view PDF files, browse page thumbnails, zoom, and search extracted text.
-- Select extracted text runs for fixed-position replacement overlays, add text blocks, drag and resize overlays, edit text/size/color/width, and undo/redo up to 50 changes. Use the selected overlay’s corner grip or arrow keys to adjust its width. Cover the source region before exporting when needed.
+- Select extracted text runs for fixed-position replacement overlays, add text blocks, drag and resize overlays, edit text/size/color/width, compare against the untouched source page, and undo/redo up to 50 changes. Use the selected overlay’s corner grip or arrow keys to adjust its width. Cover the source region before exporting when needed.
 - Download an untouched PDF directly from the original stored bytes when there are no edits.
 - Save and restore a `.bulletin` package containing the source PDF and overlay data.
 - Prepare standard, already-arranged spread, 2/4-up, or saddle-stitch booklet PDFs; choose page ranges and skip pages without extractable text.
