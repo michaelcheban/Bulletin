@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {decodeCustomFont,isSupportedCustomFont,MAX_CUSTOM_FONT_BYTES,readCustomFontFile} from '../src/customFont';
+import {customFontDataAllowed,decodeCustomFont,isSupportedCustomFont,MAX_CUSTOM_FONT_BYTES,readCustomFontFile} from '../src/customFont';
 
 describe('local custom fonts',()=>{
  it('accepts TrueType and OpenType signatures',()=>{
@@ -18,5 +18,10 @@ describe('local custom fonts',()=>{
   await expect(readCustomFontFile(fake('font.woff2',4))).rejects.toThrow(/TrueType/);
   await expect(readCustomFontFile(fake('font.ttf',4,new Uint8Array([1,2,3,4])))).rejects.toThrow(/supported/);
   await expect(readCustomFontFile(fake('font.ttf',MAX_CUSTOM_FONT_BYTES+1))).rejects.toThrow(/10 MB/);
+ });
+ it('enforces the same binary size cap on native package font data',()=>{
+  expect(customFontDataAllowed('AAEAAAA=')).toBe(true);
+  expect(customFontDataAllowed('aGVsbG8=')).toBe(false);
+  expect(customFontDataAllowed('A'.repeat(Math.ceil(MAX_CUSTOM_FONT_BYTES/3)*4+4))).toBe(false);
  });
 });

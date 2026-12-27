@@ -15,6 +15,10 @@ export function isSupportedCustomFontData(data:string):boolean {
   }catch{return false}
 }
 
+export function customFontDataAllowed(data:unknown):data is string {
+  return typeof data==='string'&&data.length>0&&data.length<=Math.ceil(MAX_CUSTOM_FONT_BYTES/3)*4&&data.length%4===0&&/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(data)&&isSupportedCustomFontData(data);
+}
+
 export async function readCustomFontFile(file:Pick<File,'name'|'size'|'arrayBuffer'>):Promise<CustomFont> {
   if(file.size>MAX_CUSTOM_FONT_BYTES)throw new Error('Font files must be 10 MB or smaller.');
   if(!/\.(ttf|otf)$/i.test(file.name))throw new Error('Choose a TrueType (.ttf) or OpenType (.otf) font file.');
