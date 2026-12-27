@@ -1,3 +1,7 @@
+## Appearance and preferences
+
+In Settings, choose **Light** or **Dark** under Interface. The preference is saved in this browser. It changes Bulletin controls and workspace surfaces; PDF page rendering and exported document colors are unchanged. Settings also controls the default zoom, blank-page size, autosave, and textless-page filtering.
+
 ## Create a blank document
 
 On Home, choose **Create blank document** to make a one-page PDF using the configured default paper size. The default is US Legal landscape (1008 × 612 points), which matches the church bulletin workflow. Change **Default blank page** in Settings to US Letter or A4 landscape before creating another blank file. The new PDF opens in Editor with the text tool selected; add text, images, and shapes as needed. It is saved to this browser’s local library and can be exported or printed like an imported PDF.

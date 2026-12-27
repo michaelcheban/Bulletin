@@ -9,7 +9,7 @@ Bulletin is a browser-first React and TypeScript application. The current hosted
 - The editor keeps source PDF bytes intact and stores user changes as page-coordinate overlays. Supported text runs and supported image placements receive fixed-position replacement overlays. Original page objects are not rewritten by those edits.
 - `src/editedPdf.ts` applies overlays to a copy of source bytes with pdf-lib and fontkit. The no-edit export path returns the original stored bytes directly.
 - Print preparation applies saved overlays before page selection, n-up layout, and booklet imposition.
-- `src/documentStore.ts` stores full local documents in IndexedDB. Settings remain in localStorage. `.bulletin` packages provide portable local backups.
+- `src/documentStore.ts` stores full local documents in IndexedDB. Validated preferences, including appearance and blank-page defaults, remain in localStorage. `.bulletin` packages provide portable local backups.
 
 ## Important modules
 
@@ -20,7 +20,8 @@ Bulletin is a browser-first React and TypeScript application. The current hosted
 | `history.ts`, `versions.ts`, `templates.ts` | Undo/redo, saved overlay snapshots, and template copies |
 | `nativeFormat.ts`, `documentStore.ts` | Package validation and browser-local document persistence |
 | `printDocument.ts`, `printSource.ts` | Print filtering, n-up layout, booklet imposition, and edited print sources |
-| `blankDocument.ts`, `paperSizes.ts` | Lazy blank-PDF generation and persisted supported paper-size options |
+| `blankDocument.ts`, `paperSizes.ts` | Lazy blank-PDF generation and supported paper-size options |
+| `preferences.ts` | Validated persistent appearance, paper, zoom, and print preferences |
 | `functions/api/documents/` | Optional Access-validated Pages Function API source; not included in the current static deployment |
 
 ## Document and edit flow
