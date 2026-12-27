@@ -3,9 +3,22 @@ import {degrees,PDFDocument,rgb,StandardFonts} from 'pdf-lib';
 import type {Mark} from './nativeFormat';
 import {loadOverlayFont,type OverlayFontStyle} from './overlayFonts';
 import {coverGeometry} from './coverGeometry';
+import {textWidthWithSpacing,wrapTextLines} from './textLayout';
 
 const hexRgb=(hex:string):[number,number,number]=>{const value=hex.replace('#','');return [0,2,4].map(index=>parseInt(value.slice(index,index+2),16)/255) as [number,number,number]};
 export type FontLoader=(style:OverlayFontStyle)=>Promise<Uint8Array>;
+
+function drawStyledText(page:ReturnType<PDFDocument['getPage']>,mark:Mark,font:Awaited<ReturnType<PDFDocument['embedFont']>>,pageHeight:number):void{
+ const size=mark.size,spacing=mark.characterSpacing??0,lineHeight=mark.lineHeight??size*1.25,alignment=mark.textAlign??'left',measure=(text:string)=>font.widthOfTextAtSize(text,size),measureSpaced=(text:string)=>textWidthWithSpacing(text,measure,spacing),lines=wrapTextLines(mark.text,mark.width,measureSpaced),angle=-(mark.rotation??0)*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle),originX=mark.x,originY=pageHeight-mark.y-size,rotatePoint=(x:number,y:number):[number,number]=>{const dx=x-originX,dy=y-originY;return[originX+dx*cos-dy*sin,originY+dx*sin+dy*cos]};
+ lines.forEach((line,index)=>{
+  const spaces=(line.text.match(/ /g)||[]).length,baseWidth=measureSpaced(line.text),justifySpace=alignment==='justify'&&!line.paragraphLast&&spaces>0?Math.max(0,(mark.width-baseWidth)/spaces):0,textWidth=baseWidth+justifySpace*spaces,offset=alignment==='center'?Math.max(0,(mark.width-textWidth)/2):alignment==='right'?Math.max(0,mark.width-textWidth):0,baseline=originY-index*lineHeight,startX=mark.x+offset;
+  if(line.text){
+   if(spacing!==0||justifySpace>0){let cursor=startX;for(const character of Array.from(line.text)){const [x,y]=rotatePoint(cursor,baseline);page.drawText(character,{x,y,size,font,color:rgb(...hexRgb(mark.color)),rotate:degrees(-(mark.rotation??0)),opacity:mark.opacity??1});cursor+=measure(character)+spacing+(character===' '?justifySpace:0)}}
+   else{const [x,y]=rotatePoint(startX,baseline);page.drawText(line.text,{x,y,size,font,color:rgb(...hexRgb(mark.color)),rotate:degrees(-(mark.rotation??0)),opacity:mark.opacity??1})}
+   if(mark.underline){const underY=baseline-size*.14,[x1,y1]=rotatePoint(startX,underY),[x2,y2]=rotatePoint(startX+textWidth,underY);page.drawLine({start:{x:x1,y:y1},end:{x:x2,y:y2},thickness:Math.max(.35,size*.045),color:rgb(...hexRgb(mark.color)),opacity:mark.opacity??1})}
+  }
+ });
+}
 
 export async function exportEditedPdf(sourceBytes:Uint8Array,marks:Mark[],fontLoader:FontLoader=loadOverlayFont):Promise<{bytes:Uint8Array;usedFallback:boolean}> {
   const document=await PDFDocument.load(sourceBytes);
@@ -33,10 +46,11 @@ export async function exportEditedPdf(sourceBytes:Uint8Array,marks:Mark[],fontLo
     const key=(mark.bold?'b':'')+(mark.italic?'i':'');
     let entry=fonts.get(key);
     if(!entry){const data=await fontLoader({bold:mark.bold,italic:mark.italic});entry={font:await document.embedFont(data,{subset:false}),face:fontkit.create(data)};fonts.set(key,entry)}
-    const supported=[...mark.text].every(char=>entry!.face.hasGlyphForCodePoint(char.codePointAt(0)!));
+    const supported=[...mark.text].filter(char=>char!=='\n'&&char!=='\r').every(char=>entry!.face.hasGlyphForCodePoint(char.codePointAt(0)!));
     let selectedFont=entry.font;
     if(!supported){try{fallback.encodeText(mark.text);selectedFont=fallback;usedFallback=true}catch{throw new Error('Unsupported overlay characters are missing from EB Garamond and Helvetica')}}
-    page.drawText(mark.text,{x:mark.x,y:height-mark.y-mark.size,size:mark.size,font:selectedFont,color:rgb(...hexRgb(mark.color)),maxWidth:mark.width,lineHeight:mark.size*1.25,rotate:degrees(-(mark.rotation??0)),opacity:mark.opacity??1});
+    if((mark.textAlign&&mark.textAlign!=='left')||mark.underline||(mark.characterSpacing??0)!==0||mark.lineHeight!==undefined)drawStyledText(page,mark,selectedFont,height);
+    else page.drawText(mark.text,{x:mark.x,y:height-mark.y-mark.size,size:mark.size,font:selectedFont,color:rgb(...hexRgb(mark.color)),maxWidth:mark.width,lineHeight:mark.lineHeight??mark.size*1.25,rotate:degrees(-(mark.rotation??0)),opacity:mark.opacity??1});
   }
   return{bytes:await document.save(),usedFallback};
 }
