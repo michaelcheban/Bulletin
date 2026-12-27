@@ -29,6 +29,7 @@ const readSettings=():Settings=>{try{return{defaultZoom:60,autosave:true,deleteB
 export default function App(){
  const [view,setView]=useState<View>('Home'),[docs,setDocs]=useState<Doc[]>(readStore),[documentsReady,setDocumentsReady]=useState(false),[activeId,setActiveId]=useState<string|null>(null),[page,setPage]=useState(1),[zoom,setZoom]=useState(0.6),[query,setQuery]=useState(''),[hits,setHits]=useState<{page:number;text:string}[]>([]),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[editMode,setEditMode]=useState(false),[showOriginal,setShowOriginal]=useState(false),[marks,setMarks]=useState<Mark[]>([]),[historyPast,setHistoryPast]=useState<Mark[][]>([]),[historyFuture,setHistoryFuture]=useState<Mark[][]>([]),[sourceRuns,setSourceRuns]=useState<SourceRun[]>([]),[selected,setSelected]=useState<string|null>(null),[versionIndex,setVersionIndex]=useState(0),[printMode,setPrintMode]=useState('Standard'),[perSheet,setPerSheet]=useState(2),[range,setRange]=useState(''),[sidebar,setSidebar]=useState(true),[pageSize,setPageSize]=useState('—'),[settings,setSettings]=useState<Settings>(readSettings);
  const fileRef=useRef<HTMLInputElement>(null),canvasRef=useRef<HTMLCanvasElement>(null),pdfRef=useRef<any>(null),pdfTaskRef=useRef<any>(null),openVersion=useRef(0),renderRef=useRef<any>(null),renderVersion=useRef(0),dragRef=useRef<{id:string;startX:number;startY:number;originX:number;originY:number;element:HTMLElement;moved:boolean}|null>(null),resizeRef=useRef<{id:string;startX:number;originWidth:number;element:HTMLElement;moved:boolean}|null>(null);
+ useEffect(()=>()=>{openVersion.current++;renderRef.current?.cancel?.();renderRef.current=null;pdfRef.current=null;const task=pdfTaskRef.current;pdfTaskRef.current=null;void Promise.resolve(task?.destroy?.()).catch(()=>{});void documentStore?.close().catch(()=>{})},[]);
  const doc=docs.find(d=>d.id===activeId)||null;
  useEffect(()=>{let alive=true;const legacy=readStore();if(!documentStore){setDocs(legacy);setDocumentsReady(true);return()=>{alive=false}}void(async()=>{try{let stored=await documentStore.loadAll();if(legacy.length){await documentStore.saveAll(legacy);localStorage.removeItem(STORE);stored=legacy}if(alive)setDocs(stored)}catch(error){console.warn('IndexedDB is unavailable; using local storage',error);if(alive){setDocs(readStore());setNotice('IndexedDB is unavailable. Browser storage may not hold large PDFs; export Bulletin packages for backup.')}}finally{if(alive)setDocumentsReady(true)}})();return()=>{alive=false}},[]);
  useEffect(()=>{try{localStorage.setItem('bulletin.settings.v1',JSON.stringify(settings))}catch{setNotice('Could not save settings in this browser.')}},[settings]);
@@ -54,7 +55,26 @@ export default function App(){
  const useTemplate=async(item:Doc)=>{const copy=cloneTemplate(item,crypto.randomUUID());const next=[copy,...docs];setDocs(next);await persistDocuments(next);setPage(1);setActiveId(copy.id);setView('PDF Viewer');setNotice(`Created ${copy.name}`)};
  const importFiles=async(files:FileList|null)=>{if(!files)return;if(!documentsReady){setNotice('Local documents are still loading. Try the import again in a moment.');return}let currentDocs=docs;for(const f of Array.from(files)){if(!f.type.includes('pdf')&&!f.name.toLowerCase().endsWith('.pdf')){setNotice(`${f.name} is not a PDF.`);continue}if(f.size>200*1024*1024){setNotice(`${f.name} exceeds the 200 MB file limit.`);continue}try{const bytes=new Uint8Array(await f.arrayBuffer()),pdfjs=await loadPdfjs();const pdf=await pdfjs.getDocument({data:bytes.slice()}).promise;const d:Doc={id:crypto.randomUUID(),name:f.name,bytes:bytesToB64(bytes),updated:Date.now(),marks:[]};currentDocs=[d,...currentDocs];setDocs(currentDocs);void persistDocuments(currentDocs);setActiveId(d.id);setPage(1);setZoom(settings.defaultZoom/100);setView('PDF Viewer');setNotice(`Imported ${f.name} · ${pdf.numPages} page${pdf.numPages===1?'':'s'}`)}catch{setNotice(`Could not import ${f.name}.`)} }};
  useEffect(()=>{let cancelled=false;const token=++renderVersion.current,source=pdfRef.current;renderRef.current?.cancel?.();renderRef.current=null;const draw=async()=>{if(!source||!canvasRef.current)return;let p:any,task:any;try{p=await source.getPage(page);if(!renderIsCurrent(cancelled,token,renderVersion.current,source,pdfRef.current)){p.cleanup?.();return}const vp=p.getViewport({scale:zoom});const canvas=canvasRef.current,ctx=canvas.getContext('2d');if(!ctx){p.cleanup?.();return}canvas.width=vp.width;canvas.height=vp.height;canvas.style.width=`${vp.width}px`;canvas.style.height=`${vp.height}px`;task=p.render({canvasContext:ctx,viewport:vp});renderRef.current=task;await task.promise}catch(e:any){if(e?.name!=='RenderingCancelledException'&&!cancelled)console.error(e)}finally{if(renderRef.current===task)renderRef.current=null;p?.cleanup?.()}};void draw();return()=>{cancelled=true;if(renderRef.current){renderRef.current.cancel?.();renderRef.current=null}}},[activeId,page,zoom,busy,view]);
- useEffect(()=>{let cancelled=false;const collect=async()=>{if(!pdfRef.current||view!=='Editor'){setSourceRuns([]);return}try{const p=await pdfRef.current.getPage(page),vp=p.getViewport({scale:zoom}),pdfjs=await loadPdfjs(),tc=await p.getTextContent();if(cancelled)return;setSourceRuns((tc.items as any[]).filter(i=>typeof i.str==='string'&&i.str.trim()).map((i,index)=>{const t=pdfjs.Util.transform(vp.transform,i.transform),height=Math.max(8,Math.hypot(t[2],t[3])),width=Math.max(height*0.75,i.width*zoom);let sourceFont:any={name:i.fontName};try{sourceFont=p.commonObjs.get(i.fontName)}catch{}const style=inferSourceStyle(sourceFont);return{id:`${page}-${index}`,text:i.str,left:t[4],top:t[5]-height,width,height,x:t[4]/zoom,y:(t[5]-height)/zoom,size:height/zoom,pdfWidth:width/zoom,...style}}))}catch(error){console.warn('Could not build selectable PDF text layer',error);setSourceRuns([])}};collect();return()=>{cancelled=true}},[activeId,page,zoom,view,busy]);
+ useEffect(()=>{
+  let cancelled=false;
+  const collect=async()=>{
+   if(!pdfRef.current||view!=="Editor"){setSourceRuns([]);return}
+   let extractedPage:any;
+   try{
+    extractedPage=await pdfRef.current.getPage(page);
+    const p=extractedPage,vp=p.getViewport({scale:zoom}),pdfjs=await loadPdfjs(),tc=await p.getTextContent();
+    if(cancelled)return;
+    setSourceRuns((tc.items as any[]).filter(i=>typeof i.str==="string"&&i.str.trim()).map((i,index)=>{
+     const t=pdfjs.Util.transform(vp.transform,i.transform),height=Math.max(8,Math.hypot(t[2],t[3])),width=Math.max(height*.75,i.width*zoom);
+     let sourceFont:any={name:i.fontName};try{sourceFont=p.commonObjs.get(i.fontName)}catch{}
+     const style=inferSourceStyle(sourceFont);
+     return{id:String(page)+"-"+index,text:i.str,left:t[4],top:t[5]-height,width,height,x:t[4]/zoom,y:(t[5]-height)/zoom,size:height/zoom,pdfWidth:width/zoom,...style};
+    }));
+   }catch(error){console.warn("Could not build selectable PDF text layer",error);setSourceRuns([])}
+   finally{extractedPage?.cleanup?.()}
+  };
+  void collect();return()=>{cancelled=true}
+ },[activeId,page,zoom,view,busy]);
  const count=pdfRef.current?.numPages||0;
  const search=async()=>{if(!query.trim()||!pdfRef.current)return;setBusy(true);const found:any[]=[];try{for(let n=1;n<=count;n++){const p=await pdfRef.current.getPage(n),tc=await p.getTextContent(),items=tc.items as any[];const text=items.map(i=>i.str).join(' ');if(text.toLowerCase().includes(query.toLowerCase()))found.push({page:n,text:items.filter(i=>i.str.toLowerCase().includes(query.toLowerCase())).map(i=>i.str).join(' · ')})}setHits(found);if(found[0])setPage(found[0].page);setNotice(found.length?`${found.length} matching page${found.length===1?'':'s'}`:'No matches found')}finally{setBusy(false)}};
  const addText=()=>{if(!canvasRef.current||!doc)return;const w=canvasRef.current.clientWidth;const m:Mark={id:crypto.randomUUID(),page,x:Math.round(w*.12/zoom),y:Math.round(canvasRef.current.height/zoom*.4),text:'Double-click to edit',size:16,color:'#171717',cover:false,width:260,bold:false,italic:false};changeMarks([...marks,m]);setSelected(m.id);setEditMode(true)};
@@ -84,4 +104,23 @@ export default function App(){
 
 function DocCard({doc,onOpen,onDelete,onPackage,onToggleTemplate,onUseTemplate}:{doc:Doc;onOpen:()=>void;onDelete:()=>void;onPackage?:()=>void;onToggleTemplate:()=>void;onUseTemplate:()=>void}){return <div className="doc-card"><button className="doc-preview" onClick={onOpen}><div className="paper-thumb"><div/><div/><div/><div/></div></button><div className="doc-card-body"><div className="doc-icon"><FileText size={16}/></div><div className="doc-meta"><b title={doc.name}>{doc.name}</b><small>{doc.isTemplate?"Template · ":"PDF · "}{new Date(doc.updated).toLocaleDateString()}</small></div><button className="icon-btn card-menu" onClick={onDelete} aria-label={`Delete ${doc.name}`}><Trash2 size={15}/></button></div><div className="doc-card-actions"><button onClick={onOpen}>Open document <ChevronRight size={14}/></button>{doc.isTemplate&&<button onClick={onUseTemplate}>Use template</button>}<button onClick={onToggleTemplate}>{doc.isTemplate?"Remove template":"Save as template"}</button>{onPackage&&<button onClick={onPackage} title="Export Bulletin package"><Download size={14}/></button>}</div></div>}
 function WelcomeImport({open}:{open:()=>void}){return <div className="empty-state viewer-empty"><div className="empty-icon"><Upload size={24}/></div><strong>Open a bulletin PDF</strong><p>Import a PDF to view pages, search text, edit overlays, and prepare print layouts.</p><button className="button primary" onClick={open}><Upload size={15}/> Choose PDF</button></div>}
-function Thumbnail({pdf,n,active,onClick}:{pdf:any;n:number;active:boolean;onClick:()=>void}){const ref=useRef<HTMLCanvasElement>(null);useEffect(()=>{let alive=true;let task:any;(async()=>{if(!pdf||!ref.current)return;try{const p=await pdf.getPage(n),v=p.getViewport({scale:.16});const c=ref.current;c.width=v.width;c.height=v.height;task=p.render({canvasContext:c.getContext('2d')!,viewport:v});await task.promise}catch{}})();return()=>{alive=false;task?.cancel?.();void alive}},[pdf,n]);return <button className={`thumbnail ${active?'current':''}`} onClick={onClick}><canvas ref={ref}/><span>{n}</span></button>}
+function Thumbnail({pdf,n,active,onClick}:{pdf:any;n:number;active:boolean;onClick:()=>void}){
+ const ref=useRef<HTMLCanvasElement>(null);
+ useEffect(()=>{
+  let cancelled=false,pageProxy:any,renderTask:any;
+  const draw=async()=>{
+   if(!pdf||!ref.current)return;
+   try{
+    pageProxy=await pdf.getPage(n);
+    if(cancelled)return;
+    const viewport=pageProxy.getViewport({scale:.16}),canvas=ref.current;if(!canvas)return;
+    canvas.width=viewport.width;canvas.height=viewport.height;
+    const context=canvas.getContext("2d");if(!context)return;
+    renderTask=pageProxy.render({canvasContext:context,viewport});await renderTask.promise;
+   }catch(error:any){if(error?.name!=="RenderingCancelledException"&&!cancelled)console.warn("Could not render PDF thumbnail",error)}
+   finally{pageProxy?.cleanup?.();pageProxy=null}
+  };
+  void draw();return()=>{cancelled=true;renderTask?.cancel?.();pageProxy?.cleanup?.()}
+ },[pdf,n]);
+ return <button className={"thumbnail "+(active?"current":"")} onClick={onClick}><canvas ref={ref}/><span>{n}</span></button>
+}
