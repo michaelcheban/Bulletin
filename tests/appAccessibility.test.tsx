@@ -1,5 +1,6 @@
 import {act,createElement} from 'react';
 import {createRoot,type Root} from 'react-dom/client';
+import axe from 'axe-core';
 import {afterEach,beforeEach,describe,expect,it} from 'vitest';
 
 let root:Root|undefined;
@@ -28,6 +29,12 @@ function unnamedControls(){
   .map(element=>`${element.tagName.toLowerCase()}${element.getAttribute('type')?`[type=${element.getAttribute('type')}]`:''}`);
 }
 
+async function expectAxeClear(view:string){
+ const results=await axe.run(host);
+ const violations=results.violations.map(violation=>({id:violation.id,impact:violation.impact,help:violation.help,nodes:violation.nodes.map(node=>node.target)}));
+ expect(violations,`${view} axe accessibility violations`).toEqual([]);
+}
+
 beforeEach(()=>{
  (globalThis as {IS_REACT_ACT_ENVIRONMENT?:boolean}).IS_REACT_ACT_ENVIRONMENT=true;
  localStorage.clear();host=document.createElement('div');document.body.appendChild(host);
@@ -44,12 +51,14 @@ describe('application accessibility structure',()=>{
   expect(host.querySelector('a[href="#main-content"]')?.textContent).toContain('Skip to main content');
   expect(host.querySelector('main#main-content')?.getAttribute('tabindex')).toBe('-1');
   expect(unnamedControls()).toEqual([]);
+  await expectAxeClear('Home');
 
   for(const view of ['Settings','Editor','Print Center','Library','PDF Viewer']){
    const button=Array.from(host.querySelectorAll('button')).find(candidate=>candidate.textContent?.trim()===view);
    expect(button,`navigation control for ${view}`).toBeTruthy();
    await act(async()=>button?.click());
    expect(unnamedControls(),`${view} controls`).toEqual([]);
+   await expectAxeClear(view);
   }
 
   const home=Array.from(host.querySelectorAll('button')).find(candidate=>candidate.textContent?.trim()==='Home');
@@ -57,10 +66,12 @@ describe('application accessibility structure',()=>{
   const createBlank=Array.from(host.querySelectorAll('button')).find(candidate=>candidate.textContent?.includes('Create blank document'));
   await act(async()=>{createBlank?.click();await new Promise(resolve=>setTimeout(resolve,80))});
   expect(unnamedControls(),'populated editor controls').toEqual([]);
+  await expectAxeClear('populated Editor');
   for(const view of ['Library','PDF Viewer','Editor','Print Center']){
    const button=Array.from(host.querySelectorAll('button')).find(candidate=>candidate.textContent?.trim()===view);
    await act(async()=>button?.click());
    expect(unnamedControls(),`populated ${view} controls`).toEqual([]);
+   await expectAxeClear(`populated ${view}`);
   }
  });
 });
