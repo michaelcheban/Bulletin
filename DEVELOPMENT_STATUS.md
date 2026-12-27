@@ -6,6 +6,8 @@ Updated: 2026-12-27
 
 Browser-local release is deployed to https://rbc-bulletinprinting.pages.dev and the source is published under MIT at https://github.com/michaelcheban/Bulletin. The Pages deployment stages only static assets: it has no Functions, D1/R2 bindings, or cloud document endpoints. Local PDF viewing, overlays, printing, exporting, and IndexedDB storage remain available. Do not represent this as the full master specification being complete.
 
+`MASTER_ACCEPTANCE_AUDIT.md` maps all 37 numbered master-specification sections to current evidence and remaining requirements.
+
 ## Implemented
 
 - An app-level accessibility regression test runs axe-core default rules and a focused accessible-name check across empty views and populated local document views. It found no axe violations in those Happy DOM states and checks the skip link and focusable main landmark. Browser and screen-reader conformance still need a complete audit.
