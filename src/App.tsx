@@ -20,7 +20,7 @@ import {collectImagePlacements,type PdfImagePlacement} from './pdfImages';
 import {groupTextRuns} from './textGrouping';
 import {inspectTextOverflow} from './textOverflow';
 import {PAPER_SIZES,type PaperSize} from './paperSizes';
-import {hasFileDrop} from './fileDrop';
+import {acceptFileDrop,hasFileDrop} from './fileDrop';
 import {readSettings,resolveTheme,type Settings as AppSettings} from './preferences';
 import {filterLibraryDocuments,type LibraryScope} from './library';
 import {withLoadedPdf} from './pdfTasks';
@@ -89,7 +89,7 @@ export default function App(){
  const handleDragEnter=(event:React.DragEvent<HTMLDivElement>)=>{if(!hasFileDrop(event.dataTransfer.types))return;event.preventDefault();setDropActive(true)};
  const handleDragOver=(event:React.DragEvent<HTMLDivElement>)=>{if(!hasFileDrop(event.dataTransfer.types))return;event.preventDefault();event.dataTransfer.dropEffect='copy';setDropActive(true)};
  const handleDragLeave=(event:React.DragEvent<HTMLDivElement>)=>{const related=event.relatedTarget;if(!(related instanceof Node)||!event.currentTarget.contains(related))setDropActive(false)};
- const handleDrop=(event:React.DragEvent<HTMLDivElement>)=>{if(!hasFileDrop(event.dataTransfer.types))return;event.preventDefault();setDropActive(false);void importFiles(event.dataTransfer.files)};
+ const handleDrop=(event:React.DragEvent<HTMLDivElement>)=>{if(acceptFileDrop(event,files=>void importFiles(files)))setDropActive(false)};
  useEffect(()=>{let cancelled=false;const token=++renderVersion.current,source=pdfRef.current;renderRef.current?.cancel?.();renderRef.current=null;const draw=async()=>{if(!source||!canvasRef.current)return;let p:any,task:any;try{p=await source.getPage(page);if(!renderIsCurrent(cancelled,token,renderVersion.current,source,pdfRef.current)){p.cleanup?.();return}const vp=p.getViewport({scale:zoom,rotation:(p.rotate+rotation)%360});setViewDims({width:p.view[2]-p.view[0],height:p.view[3]-p.view[1]});const canvas=canvasRef.current,ctx=canvas.getContext('2d');if(!ctx){p.cleanup?.();return}canvas.width=vp.width;canvas.height=vp.height;canvas.style.width=`${vp.width}px`;canvas.style.height=`${vp.height}px`;task=p.render({canvasContext:ctx,viewport:vp});renderRef.current=task;await task.promise;if(view==='Editor'){const imageKey=`${activeId}:${page}`,cached=sourceImageCacheRef.current;if(cached?.key===imageKey)setSourceImages(cached.images);else{const pdfjs=await loadPdfjs(),images=await extractSourceImages(p,page,pdfjs);if(renderIsCurrent(cancelled,token,renderVersion.current,source,pdfRef.current)){sourceImageCacheRef.current={key:imageKey,images};setSourceImages(images)}}}else setSourceImages([])}catch(e:any){if(e?.name!=='RenderingCancelledException'&&!cancelled)console.error(e)}finally{if(renderRef.current===task)renderRef.current=null;p?.cleanup?.()}};void draw();return()=>{cancelled=true;if(renderRef.current){renderRef.current.cancel?.();renderRef.current=null}}},[activeId,page,zoom,rotation,busy,view]);
  useEffect(()=>{
   let cancelled=false;
