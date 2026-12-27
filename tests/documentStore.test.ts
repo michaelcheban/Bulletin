@@ -20,6 +20,12 @@ describe('local IndexedDB document store',()=>{
   await store.saveAll([{id:'new',name:'New.pdf',bytes:'b'}]);
   expect(await store.loadAll()).toEqual([{id:'new',name:'New.pdf',bytes:'b'}]);
  });
+ it('updates one document without replacing other library records',async()=>{
+  const store=createDocumentStore<{id:string;name:string;bytes:string}>(factory,`bulletin-test-${++counter}`);stores.push(store);
+  await store.saveAll([{id:'one',name:'One.pdf',bytes:'source'},{id:'two',name:'Two.pdf',bytes:'other'}]);
+  await store.saveOne({id:'one',name:'One.pdf',bytes:'source-with-edits'});
+  expect(await store.loadAll()).toEqual([{id:'one',name:'One.pdf',bytes:'source-with-edits'},{id:'two',name:'Two.pdf',bytes:'other'}]);
+ });
  it('loads an empty library from a new database',async()=>{
   const store=createDocumentStore<{id:string;name:string;bytes:string}>(factory,`bulletin-test-${++counter}`);stores.push(store);
   expect(await store.loadAll()).toEqual([]);

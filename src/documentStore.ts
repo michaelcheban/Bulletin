@@ -33,6 +33,16 @@ export function createDocumentStore<T extends StoredRecord>(factory:IDBFactory,n
         tx.onabort=()=>reject(tx.error??new Error('Local document save was aborted'));
       });
     },
+    async saveOne(record:T):Promise<void>{
+      const db=await open();
+      await new Promise<void>((resolve,reject)=>{
+        const tx=db.transaction('documents','readwrite');
+        tx.objectStore('documents').put(record);
+        tx.oncomplete=()=>resolve();
+        tx.onerror=()=>reject(tx.error??new Error('Could not save local document'));
+        tx.onabort=()=>reject(tx.error??new Error('Local document save was aborted'));
+      });
+    },
     async close():Promise<void>{if(database){(await database).close();database=undefined}}
   };
 }
