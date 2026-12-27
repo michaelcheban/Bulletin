@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Upload, FileText, Printer, Library, Settings, Search, Download, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, RotateCcw, Undo2, Redo2, Plus, Trash2, Save, BookOpen, Pencil, X, Menu, Home, AlertCircle, Maximize2, Minimize2, ImagePlus, Square, Minus, ArrowUpToLine, ArrowDownToLine } from 'lucide-react';
+import { Upload, FileText, Printer, Library, Settings, Search, Download, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, RotateCcw, Undo2, Redo2, Plus, Trash2, Save, BookOpen, Pencil, X, Menu, Home, AlertCircle, Maximize2, Minimize2, ImagePlus, Square, Minus, ArrowUpToLine, ArrowDownToLine, Copy, ArrowUp, ArrowDown } from 'lucide-react';
 import './viewer.css';
 import {recordChange,redoChange,undoChange} from './history';
 import {parseBulletin,serializeBulletin,type Mark} from './nativeFormat';
@@ -24,6 +24,7 @@ import {acceptFileDrop,hasFileDrop} from './fileDrop';
 import {readSettings,resolveTheme,type Settings as AppSettings} from './preferences';
 import {filterLibraryDocuments,type LibraryScope} from './library';
 import {withLoadedPdf} from './pdfTasks';
+import {editPdfPage,type PageAction} from './pageManagement';
 import ContinuousPages from './ContinuousPages';
 const loadPdfjs=async()=>{const p=await import('pdfjs-dist');p.GlobalWorkerOptions.workerSrc=new URL('pdfjs-dist/build/pdf.worker.min.mjs',import.meta.url).toString();return p};
 type SourceRun={id:string;text:string;left:number;top:number;width:number;height:number;x:number;y:number;size:number;pdfWidth:number;bold:boolean;italic:boolean};
@@ -67,7 +68,7 @@ export default function App(){
  useEffect(()=>{if(!doc||JSON.stringify(doc.marks)===JSON.stringify(marks))return;const updated={...doc,marks,updated:Date.now()};setDocs(ds=>ds.map(d=>d.id===doc.id?updated:d))},[marks]);
  useEffect(()=>{if(!documentsReady||!settings.autosave||!activeId)return;const id=activeId,snapshot=marks;if(JSON.stringify(docsRef.current.find(item=>item.id===id)?.marks??[])===JSON.stringify(snapshot))return;const timer=window.setTimeout(()=>{const latest=docsRef.current.find(item=>item.id===id);if(latest)void persistDocument({...latest,marks:snapshot,updated:Date.now()})},350);return()=>window.clearTimeout(timer)},[marks,activeId,documentsReady,settings.autosave]);
  useEffect(()=>{const previous=previousActiveId.current;if(previous&&previous!==activeId&&settings.autosave){const pending=docsRef.current.find(item=>item.id===previous);if(pending)void persistDocument(pending)}previousActiveId.current=activeId},[activeId,settings.autosave]);
- useEffect(()=>{setHistoryPast([]);setHistoryFuture([]);setSelected(null);setSelectedIds([]);if(doc){setMarks(doc.marks||[]);void openPdf(doc)}else{openVersion.current++;renderRef.current?.cancel?.();renderRef.current=null;pdfRef.current=null;const oldTask=pdfTaskRef.current;pdfTaskRef.current=null;void oldTask?.destroy?.()}},[activeId]);
+ useEffect(()=>{setHistoryPast([]);setHistoryFuture([]);setSelected(null);setSelectedIds([]);if(doc){setMarks(doc.marks||[]);void openPdf(doc)}else{openVersion.current++;renderRef.current?.cancel?.();renderRef.current=null;pdfRef.current=null;const oldTask=pdfTaskRef.current;pdfTaskRef.current=null;void oldTask?.destroy?.()}},[activeId,doc?.bytes]);
  const openPdf=async(d:Doc)=>{const token=++openVersion.current;setBusy(true);try{renderRef.current?.cancel?.();renderRef.current=null;pdfRef.current=null;const previous=pdfTaskRef.current;pdfTaskRef.current=null;if(previous)await previous.destroy();if(token!==openVersion.current)return;const pdfjs=await loadPdfjs(),task=pdfjs.getDocument({data:b64ToBytes(d.bytes)});pdfTaskRef.current=task;const pdf=await task.promise;if(token!==openVersion.current){if(pdfTaskRef.current===task){pdfTaskRef.current=null;await task.destroy()}return}pdfRef.current=pdf;setPage(p=>Math.min(p,pdf.numPages));const p=await pdf.getPage(1),v=p.view;setViewDims({width:v[2]-v[0],height:v[3]-v[1]});setPageSize(`${Math.round((v[2]-v[0])*100)/100} × ${Math.round((v[3]-v[1])*100)/100} pt`);p.cleanup?.();}catch(e){console.error('Could not open PDF',e);setNotice('Could not open PDF. The file may be damaged or password protected.')}finally{if(token===openVersion.current)setBusy(false)}};
  const changeMarks=(next:Mark[])=>{const step=recordChange(historyPast,marks,next,historyFuture);setHistoryPast(step.past);setHistoryFuture(step.future);setMarks(step.present)};
  const undo=()=>{const step=undoChange(historyPast,historyFuture,marks);setHistoryPast(step.past);setHistoryFuture(step.future);setMarks(step.present)};
@@ -82,6 +83,7 @@ export default function App(){
  const resizeByKeyboard=(m:Mark,delta:number)=>changeMarks(marks.map(item=>{if(item.id!==m.id)return item;const width=resizeBox(item,delta).width;return{...item,width,...(item.imageData?{height:width/(item.width/(item.height??item.size))}:{})}}));
  const setImageDimension=(mark:Mark,axis:'width'|'height',value:number)=>{const ratio=mark.width/(mark.height??mark.size),dimension=Math.max(1,Math.min(100000,Number.isFinite(value)?value:1)),width=axis==='width'?dimension:dimension*ratio,height=axis==='height'?dimension:dimension/ratio;changeMarks(marks.map(item=>item.id===mark.id?{...item,width,height,size:height}:item))};
  const updateDoc=(updates:Partial<Doc>)=>{if(!doc)return;const next={...doc,...updates,updated:Date.now()},nextDocs=docs.map(d=>d.id===doc.id?next:d);setDocs(nextDocs);void persistDocuments(nextDocs)};
+ const managePage=async(action:PageAction)=>{if(!doc||busy)return;try{setBusy(true);const result=await editPdfPage(b64ToBytes(doc.bytes),marks,page,action);updateDoc({bytes:bytesToB64(result.bytes),marks:result.marks});setMarks(result.marks);setPage(result.page);setPageDraft(String(result.page));setHistoryPast([]);setHistoryFuture([]);setSelected(null);setSelectedIds([]);setNotice(({add:'Blank page added.',duplicate:'Page duplicated.',delete:'Page deleted.', 'move-up':'Page moved earlier.','move-down':'Page moved later.'} as const)[action])}catch(error){setNotice(error instanceof Error?error.message:'Could not update the page.')}finally{setBusy(false)}};
  const saveCurrentVersion=()=>{if(!doc)return;const versions=saveVersion(doc.versions,marks);updateDoc({marks,versions});setVersionIndex(0);setNotice(`Saved version ${new Date(versions[0].savedAt).toLocaleString()}`)};
  const restoreVersion=()=>{if(!doc)return;const restored=versionToRestore(doc.versions,versionIndex);if(!restored){setNotice('Choose a saved version to restore.');return}changeMarks(restored);setNotice('Version restored. Save changes to keep it.')};
  const toggleTemplate=(item:Doc)=>{const next=docs.map(d=>d.id===item.id?{...d,isTemplate:!d.isTemplate,updated:Date.now()}:d);setDocs(next);void persistDocuments(next);setNotice(item.isTemplate?'Template removed.':'Saved as a local template.')};
@@ -176,6 +178,11 @@ export default function App(){
    <div className="toolbar">
     <div><h2 className="toolbar-heading">Fixed layout editor</h2><span className="muted-small">Elements remain at their own coordinates</span></div>
     <div className="toolbar-right">
+     <button className="button subtle" onClick={()=>void managePage('add')} disabled={busy} aria-label="Add blank page" title="Add blank page after current page"><Plus size={15}/> Add page</button>
+     <button className="button subtle" onClick={()=>void managePage('duplicate')} disabled={busy} aria-label="Duplicate page"><Copy size={15}/> Duplicate</button>
+     <button className="button subtle" onClick={()=>void managePage('move-up')} disabled={busy||page<=1} aria-label="Move page earlier"><ArrowUp size={15}/></button>
+     <button className="button subtle" onClick={()=>void managePage('move-down')} disabled={busy||page>=count} aria-label="Move page later"><ArrowDown size={15}/></button>
+     <button className="button subtle" onClick={()=>void managePage('delete')} disabled={busy||count<=1} aria-label="Delete page"><Trash2 size={15}/> Delete page</button>
      <button className={`button ${showOriginal?'primary':'subtle'}`} aria-pressed={showOriginal} onClick={()=>setShowOriginal(v=>!v)}>{showOriginal?'Show edited':'Show original'}</button>
      <button className="button subtle" aria-label="Undo" onClick={undo} disabled={!historyPast.length} title="Undo"><Undo2 size={15}/></button>
      <button className="button subtle" aria-label="Redo" onClick={redo} disabled={!historyFuture.length} title="Redo"><Redo2 size={15}/></button>

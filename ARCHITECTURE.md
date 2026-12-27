@@ -7,7 +7,7 @@ Bulletin is a browser-first React and TypeScript application. The current hosted
 - `src/App.tsx` coordinates navigation, PDF lifecycle, local persistence, editing state, and print settings.
 - PDF.js is loaded on demand for page parsing, text extraction, rendering, and page metadata. Rendering is limited to the active page and nearby thumbnails; obsolete render tasks are cancelled and page proxies are cleaned up. One-shot import, package-validation, and blank-page-analysis tasks are destroyed in a `finally` path.
 - The editor keeps source PDF bytes intact and stores user changes as page-coordinate overlays. Supported text runs and supported image placements receive fixed-position replacement overlays. Original page objects are not rewritten by those edits.
-- `src/editedPdf.ts` applies overlays to a copy of source bytes with pdf-lib and fontkit. The no-edit export path returns the original stored bytes directly.
+- `src/editedPdf.ts` applies overlays to a copy of source bytes with pdf-lib and fontkit. The no-edit export path returns the original stored bytes directly. `src/pageManagement.ts` applies page insertion, duplication, deletion, and reordering to local PDF bytes, remapping overlay and source-image page references in the same operation.
 - Print preparation applies saved overlays before page selection, n-up layout, and booklet imposition.
 - `src/documentStore.ts` stores full local documents in IndexedDB. Active overlay edits are debounced for 350 ms and write only that document record; switching documents flushes pending edits. Validated preferences, including appearance and blank-page defaults, remain in localStorage. `.bulletin` packages provide portable local backups.
 
