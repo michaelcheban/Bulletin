@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {createLibraryPdf,filterLibraryDocuments,sortLibraryDocuments} from '../src/library';
+import {createLibraryPdf,duplicateLibraryDocument,filterLibraryDocuments,renameLibraryDocument,sortLibraryDocuments} from '../src/library';
 
 const documents=[
  {id:'1',name:'Sunday Bulletin.pdf'},
@@ -28,5 +28,20 @@ describe('print-ready library records',()=>{
  it('keeps a separate PDF with fresh timestamps and no editable overlays',()=>{
   const saved=createLibraryPdf('cHJpbnQ=',{id:'print',name:'Sunday-booklet.pdf',now:42});
   expect(saved).toEqual({id:'print',name:'Sunday-booklet.pdf',bytes:'cHJpbnQ=',created:42,updated:42,marks:[]});
+ });
+});
+
+describe('local document management',()=>{
+ it('renames a record safely, preserves its bytes, and updates its modification time',()=>{
+  const source={id:'doc',name:'Sunday.pdf',bytes:'cGRm',updated:1,marks:[]};
+  expect(renameLibraryDocument(source,'  New/Name  ',12)).toEqual({...source,name:'New_Name.pdf',updated:12});
+  expect(renameLibraryDocument(source,'   ',12)).toBeNull();
+ });
+ it('duplicates the document payload into a new, independently mutable non-template record',()=>{
+  const source={id:'doc',name:'Sunday.pdf',bytes:'cGRm',created:1,updated:2,marks:[{id:'a',text:'source'}],isTemplate:true,versions:[{savedAt:1}]};
+  const copy=duplicateLibraryDocument(source,'copy',42);
+  expect(copy).toEqual({id:'copy',name:'Copy of Sunday.pdf',bytes:'cGRm',created:42,updated:42,marks:[{id:'a',text:'source'}],isTemplate:false,versions:undefined});
+  copy.marks[0].text='copy';
+  expect(source.marks[0].text).toBe('source');
  });
 });

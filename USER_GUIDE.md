@@ -36,6 +36,8 @@ Use **Save as template** on a library card to keep its PDF and current overlays 
 
 Open **Library** and search by the document filename. Choose **Templates** to show only documents marked as reusable templates; choose **All documents** to return to the full local list. Use **Library sort** to order by name, creation date, or modification date. If no rows match, clear the search and filter from the empty state.
 
+Each Library card has **Rename** and **Duplicate** actions. Rename asks for a new filename and keeps the `.pdf` extension. Duplicate creates an independent local copy with its own identity and fresh timestamps; it does not copy the source document's saved version history. Both source and copy remain available.
+
 In Print Center, choose **Download print-ready PDF** to export the selected layout, or **Save to library** to keep that generated PDF as a separate browser-local document. The saved print PDF has its own name and document identity; the original document and its editable overlays remain unchanged. Exported print PDFs contain their prepared pages as the PDF source.
 
 ## Keyboard shortcuts

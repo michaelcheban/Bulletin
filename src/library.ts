@@ -1,6 +1,18 @@
 export type LibraryScope='all'|'templates';
 export type LibrarySort='name'|'created'|'modified';
 
+export function renameLibraryDocument<T extends {name:string;updated:number}>(document:T,requestedName:string,now=Date.now()):T|null{
+ const cleaned=requestedName.trim().replace(/[\\/\x00-\x1f]/g,'_');
+ if(!cleaned)return null;
+ const stem=cleaned.replace(/\.pdf$/i,'').slice(0,176)||'bulletin';
+ return {...document,name:`${stem}.pdf`,updated:now};
+}
+
+export function duplicateLibraryDocument<T extends {id:string;name:string;bytes:string;created?:number;updated:number;marks:unknown[];versions?:unknown[];isTemplate?:boolean}>(document:T,id:string,now=Date.now()):T{
+ const originalStem=document.name.replace(/\.pdf$/i,'');
+ return {...document,id,name:`Copy of ${originalStem.slice(0,168)}.pdf`,created:now,updated:now,marks:structuredClone(document.marks),versions:undefined,isTemplate:false};
+}
+
 export function createLibraryPdf(pdfBase64:string,options:{id:string;name:string;now?:number}){
  const now=options.now??Date.now();
  return {id:options.id,name:options.name,bytes:pdfBase64,created:now,updated:now,marks:[]};
