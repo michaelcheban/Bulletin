@@ -14,6 +14,7 @@ const pageOpacities=(doc:PDFDocument)=>{const states=doc.getPages()[0].node.Reso
 const pageMatrices=(doc:PDFDocument)=>{const contents=doc.getPages()[0].node.Contents() as any,streams=Array.from({length:contents.size()},(_,index)=>contents.lookup(index));return streams.flatMap((stream:any)=>new TextDecoder().decode(inflateSync(stream.getContents())).split('\n').flatMap(line=>{const match=line.match(/^([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+) (?:cm|Tm)$/);return match?[[Number(match[1]),Number(match[2]),Number(match[3]),Number(match[4]),Number(match[5]),Number(match[6])]]:[]}))};
 
 describe('edited PDF output',()=>{
+ it('skips hidden layers before loading fonts or drawing content',async()=>{const source=await PDFDocument.create();source.addPage([612,792]);const result=await exportEditedPdf(await source.save(),[baseMark('hidden',{text:'Hidden overlay',hidden:true})],async()=>{throw new Error('Hidden layers must not load a font')});expect((await PDFDocument.load(result.bytes)).getPageCount()).toBe(1)});
  it('embeds all four EB Garamond styles and preserves the source page',async()=>{
   const source=await PDFDocument.create();source.addPage([1008,612]);const original=await source.save();
   const marks=[baseMark('regular'),baseMark('bold',{bold:true}),baseMark('italic',{italic:true}),baseMark('bold-italic',{bold:true,italic:true})];

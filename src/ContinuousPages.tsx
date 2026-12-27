@@ -70,7 +70,7 @@ function ContinuousPage({ pdf, number, zoom, rotation, marks, root }: {
     };
   }, [nearViewport, number, pdf, rotation, zoom]);
 
-  const pageMarks = marks.filter(mark => mark.page === number);
+  const pageMarks = marks.filter(mark => mark.page === number && !mark.hidden);
   const effectiveRotation = (pageRotation + rotation) % 360;
   return <div ref={wrap} className="page-wrap continuous-page" data-continuous-page={number} style={{ width: (effectiveRotation % 180 ? dimensions.height : dimensions.width) * zoom, height: (effectiveRotation % 180 ? dimensions.width : dimensions.height) * zoom }}>
     <canvas ref={canvas} aria-label={`PDF page ${number}`} />

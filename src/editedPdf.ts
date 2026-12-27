@@ -14,6 +14,7 @@ export async function exportEditedPdf(sourceBytes:Uint8Array,marks:Mark[],fontLo
   const fallback=await document.embedFont(StandardFonts.Helvetica);
   let usedFallback=false;
   for(const mark of marks){
+    if(mark.hidden)continue;
     if(mark.page<1||mark.page>document.getPageCount())continue;
     const page=document.getPage(mark.page-1),height=page.getHeight();
     if(mark.imageData){
