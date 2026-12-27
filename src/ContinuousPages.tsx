@@ -3,6 +3,7 @@ import type { Mark } from './nativeFormat';
 import { coverGeometry } from './coverGeometry';
 import { viewerMarkPosition } from './viewerGeometry';
 import { mostVisiblePage } from './continuousView';
+import PdfTextSelectionLayer,{type PdfTextSelectionLayerData} from './PdfTextSelectionLayer';
 
 type PdfDocument = { numPages: number; getPage: (page: number) => Promise<any> };
 
@@ -19,6 +20,7 @@ function ContinuousPage({ pdf, number, zoom, rotation, marks, root }: {
   const [nearViewport, setNearViewport] = useState(false);
   const [dimensions, setDimensions] = useState({ width: 612, height: 792 });
   const [pageRotation, setPageRotation] = useState(0);
+  const [textLayer, setTextLayer] = useState<PdfTextSelectionLayerData | null>(null);
 
   useEffect(() => {
     const element = wrap.current;
@@ -33,6 +35,7 @@ function ContinuousPage({ pdf, number, zoom, rotation, marks, root }: {
   }, [number, root]);
 
   useEffect(() => {
+    setTextLayer(null);
     if (!nearViewport || !canvas.current) return;
     let cancelled = false;
     let page: any;
@@ -53,6 +56,9 @@ function ContinuousPage({ pdf, number, zoom, rotation, marks, root }: {
         if (!context) return;
         task = page.render({ canvasContext: context, viewport });
         await task.promise;
+        const pdfjs = await import('pdfjs-dist');
+        const textContent = await page.getTextContent();
+        if (!cancelled) setTextLayer({ pdfjs, textContent, viewport, key: `${number}:${zoom}:${rotation}` });
       } catch (error: any) {
         if (error?.name !== 'RenderingCancelledException' && !cancelled) console.error('Could not render continuous PDF page', error);
       } finally {
@@ -74,6 +80,7 @@ function ContinuousPage({ pdf, number, zoom, rotation, marks, root }: {
   const effectiveRotation = (pageRotation + rotation) % 360;
   return <div ref={wrap} className="page-wrap continuous-page" data-continuous-page={number} style={{ width: (effectiveRotation % 180 ? dimensions.height : dimensions.width) * zoom, height: (effectiveRotation % 180 ? dimensions.width : dimensions.height) * zoom }}>
     <canvas ref={canvas} aria-label={`PDF page ${number}`} />
+    <PdfTextSelectionLayer data={textLayer} />
     {pageMarks.filter(mark => mark.cover).map(mark => {
       const box = coverGeometry(mark);
       const position = viewerMarkPosition({ x: box.x, y: box.y, width: box.width, size: box.height / 1.25 }, dimensions.width, dimensions.height, zoom, effectiveRotation);

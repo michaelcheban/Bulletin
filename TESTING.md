@@ -1,12 +1,14 @@
 # Testing
 
-Run `npm test -- --maxWorkers=2`, `npm run build`, and `npm audit`. The current suite passes 240 tests. `npm run test:memory` runs a separate 40-cycle Node heap probe with an embedded project font and a 1 GiB V8 cap.
+Run `npm test -- --maxWorkers=2`, `npm run build`, and `npm audit`. The current suite passes 241 tests. `npm run test:memory` runs a separate 40-cycle Node heap probe with an embedded project font and a 1 GiB V8 cap.
 
 The Library deletion UI test seeds one local test record and verifies that a rejected confirmation preserves it and an accepted confirmation removes it. Production browser verification of `6d51770` repeated both paths with a disposable blank PDF and left the library empty.
 
 Library tests verify name, creation-date, and modification-date ordering, including the modification-time fallback for legacy records without a creation timestamp. The app UI test changes each sort option against seeded local records.
 
 Production check for `3f1027e`: imported three generated one-page PDFs through the browser picker, confirmed all three were stored in the browser-local library, selected name sorting and observed Alpha.pdf, Middle.pdf, Zulu.pdf order. The rapid import showed a successful import notification and no browser console error or warning. Mobile Home at 390 × 844 and desktop Home at 1280 × 900 both had matching viewport and document widths. The viewport override was reset after the check.
+
+PDF.js TextLayer now supplies a transparent, selectable text layer over the rendered canvas in both single-page and continuous viewing. The text-layer UI test renders source text through PDF.js and verifies cleanup on unmount. Full browser selection and clipboard verification is pending deployment of this change.
 
 Production check for `dc4006a`: imported a generated three-page PDF containing one blank page, one raster-only page, and one vector-only page. With blank-page skipping on, Print Center produced two output pages; `pdfinfo` confirmed two Letter pages and `pdfimages -list` confirmed the raster survived. The synthetic document and downloaded output were deleted afterward. The deployed page also loaded at 390 × 844 and 1280 × 900 without horizontal overflow.
 
