@@ -15,6 +15,12 @@ export async function exportEditedPdf(sourceBytes:Uint8Array,marks:Mark[],fontLo
   for(const mark of marks){
     if(mark.page<1||mark.page>document.getPageCount())continue;
     const page=document.getPage(mark.page-1),height=page.getHeight();
+    if(mark.imageData){
+      const imageBytes=Uint8Array.from(atob(mark.imageData),char=>char.charCodeAt(0));
+      const image=mark.imageMime==='image/png'?await document.embedPng(imageBytes):await document.embedJpg(imageBytes);
+      page.drawImage(image,{x:mark.x,y:height-mark.y-(mark.height??mark.size),width:mark.width,height:mark.height??mark.size});
+      continue;
+    }
     if(mark.cover)page.drawRectangle({x:mark.x-3,y:height-mark.y-mark.size-3,width:mark.width,height:mark.size+8,color:rgb(1,1,1)});
     const key=(mark.bold?'b':'')+(mark.italic?'i':'');
     let entry=fonts.get(key);

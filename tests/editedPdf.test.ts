@@ -34,4 +34,12 @@ describe('edited PDF output',()=>{
   expect(face.hasGlyphForCodePoint('—'.codePointAt(0)!)).toBe(true);
   expect(face.hasGlyphForCodePoint('😀'.codePointAt(0)!)).toBe(false);
  });
+ it('embeds a PNG image overlay with its stored dimensions',async()=>{
+  const source=await PDFDocument.create();source.addPage([612,792]);
+  const imageData='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL/nwAAAABJRU5ErkJggg==';
+  const mark=baseMark('image',{text:'',x:30,y:40,width:120,height:60,imageData,imageMime:'image/png'});
+  const result=await exportEditedPdf(await source.save(),[mark],loadFont),output=await PDFDocument.load(result.bytes);
+  expect(output.getPageCount()).toBe(1);
+  expect(new TextDecoder().decode(result.bytes)).toContain('/Subtype /Image');
+ });
 });
