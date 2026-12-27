@@ -1,0 +1,17 @@
+name = "rbc-bulletinprinting"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "./dist"
+
+[vars]
+ACCESS_TEAM_DOMAIN = ""
+ACCESS_AUD = ""
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bulletin"
+database_id = "SET_AFTER_D1_CREATION"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "DOCUMENTS"
+bucket_name = "rbc-bulletinprinting-private"

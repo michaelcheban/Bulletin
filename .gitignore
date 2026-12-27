@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.env*
+!.env.example
+coverage/
+*.tsbuildinfo
+playwright-report/
+test-results/
+*.pdf
+*.docx
+*.bulletin
+fixtures/
+*.png
+*.jpg
+*.jpeg

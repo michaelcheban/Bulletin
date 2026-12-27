@@ -1,0 +1,23 @@
+# Architecture
+
+## Browser application
+
+`src/App.tsx` owns navigation, browser-local documents, the PDF.js document/render lifecycle, page search, overlay editing, package serialization, and print exports. PDF.js renders the visible page only; thumbnails render at a small scale and cancel their task when unmounted. pdf-lib copies existing pages for print output and adds new text overlays for changed exports. If no overlay exists, export uses the exact imported source bytes.
+
+Coordinates for text overlays are stored in PDF point units from the top-left of the rendered page. Export converts the vertical coordinate to PDF's bottom-left origin. Unrelated source page content is not reflowed.
+
+## Persistence
+
+The browser stores each source PDF as base64 and overlay metadata in localStorage. This supports offline use without a server, but browser quota limits can be reached for large documents. `.bulletin` files are JSON packages containing the source bytes and overlay model. Cloud storage is optional and separate.
+
+## Cloudflare API
+
+Pages Function `functions/api/documents/[[path]].ts` verifies `cf-access-jwt-assertion` against the configured Access team JWKS, issuer, and audience. Every object operation is scoped to the JWT subject. D1 stores owner, name, object key, size, and timestamps. R2 stores private PDF bodies. There is no public bucket or unauthenticated API route for private documents.
+
+## Resource handling
+
+Only one main page is rasterized at the selected zoom. A page render is cancelled when a newer render replaces it. Thumbnail canvases are small and their task is cancelled on unmount. Print jobs run sequentially. PDF.js worker is used for parsing/rendering.
+
+## Current limits
+
+The editor does not yet reconstruct selectable source text, images, and vector shapes as native editable layers. Text overlays support fixed-position additions and optional white cover rectangles. Native format is a JSON package rather than a compressed archive. Versions and autosave recovery are represented by local saved state only; a historical version browser is not implemented. Cloud D1/R2 are configured as an optional protected file API, not used by the current UI.
