@@ -4,7 +4,7 @@
 
 ## Features
 
-- Import and view PDF files, browse lazy page thumbnails, jump to pages, rotate, fit/zoom, and search extracted text. Same-style text fragments on a visual line are grouped for source replacement while separated columns and font styles remain distinct.
+- Create a blank one-page PDF in a saved US Letter, US Legal, or A4 landscape size, then edit it as a fixed-layout document. Import and view PDF files, browse lazy page thumbnails, jump to pages, rotate, fit/zoom, and search extracted text. Same-style text fragments on a visual line are grouped for source replacement while separated columns and font styles remain distinct.
 - Select extracted text runs and supported axis-aligned embedded PDF images for fixed-position replacement overlays; add text blocks, PNG/JPEG images, rectangles, and lines, Shift-click to select overlays together, drag or nudge a selection as a group, snap moving edges and centers to nearby overlays, center a selection on the page, delete a selection, resize individual overlays, replace images, adjust text and shape colors/sizes, rotate any overlay, set opacity, reorder overlays in front of or behind other overlays, compare against the untouched source page, and undo/redo up to 50 changes. Overlay rotation and opacity are preserved in edited PDF export. Replacement covers stay pinned to the source location when an overlay moves. Use the focused overlay’s corner grip or arrow keys to adjust its width. Cover the source region before exporting when needed. The Properties panel warns when estimated text height or an unbreakable word exceeds the fixed area.
 - Print Center applies saved overlays before page-range filtering and layout imposition, so print-ready output includes the current edits.
 - Save up to ten local overlay recovery versions per document and restore a saved state from the editor.
@@ -22,6 +22,8 @@ The editor replaces source text and supported decoded, axis-aligned PDF image ob
 ## Stack
 
 React, TypeScript, Vite, Tailwind CSS 4, PDF.js, pdf-lib, `@pdf-lib/fontkit`, EB Garamond, Vitest, Cloudflare Pages Functions, D1, R2, and `jose` for Cloudflare Access JWT verification. The hosted deployment is static and browser-local.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for application layers, document flow, and the cloud boundary.
 
 ## Requirements and local use
 
