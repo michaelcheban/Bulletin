@@ -18,12 +18,12 @@ export async function exportEditedPdf(sourceBytes:Uint8Array,marks:Mark[],fontLo
     if(mark.imageData){
       const imageBytes=Uint8Array.from(atob(mark.imageData),char=>char.charCodeAt(0));
       const image=mark.imageMime==='image/png'?await document.embedPng(imageBytes):await document.embedJpg(imageBytes);
-      page.drawImage(image,{x:mark.x,y:height-mark.y-(mark.height??mark.size),width:mark.width,height:mark.height??mark.size});
+      page.drawImage(image,{x:mark.x,y:height-mark.y-(mark.height??mark.size),width:mark.width,height:mark.height??mark.size,opacity:mark.opacity??1});
       continue;
     }
     if(mark.kind==='rect'||mark.kind==='line'){
       const boxHeight=mark.kind==='line'?Math.max(1,mark.height??mark.size):Math.max(1,mark.height??mark.size);
-      page.drawRectangle({x:mark.x,y:height-mark.y-boxHeight,width:mark.width,height:boxHeight,color:rgb(...hexRgb(mark.color))});
+      page.drawRectangle({x:mark.x,y:height-mark.y-boxHeight,width:mark.width,height:boxHeight,color:rgb(...hexRgb(mark.color)),opacity:mark.opacity??1});
       continue;
     }
     if(mark.cover)page.drawRectangle({x:mark.x-3,y:height-mark.y-mark.size-3,width:mark.width,height:mark.size+8,color:rgb(1,1,1)});
@@ -33,7 +33,7 @@ export async function exportEditedPdf(sourceBytes:Uint8Array,marks:Mark[],fontLo
     const supported=[...mark.text].every(char=>entry!.face.hasGlyphForCodePoint(char.codePointAt(0)!));
     let selectedFont=entry.font;
     if(!supported){try{fallback.encodeText(mark.text);selectedFont=fallback;usedFallback=true}catch{throw new Error('Unsupported overlay characters are missing from EB Garamond and Helvetica')}}
-    page.drawText(mark.text,{x:mark.x,y:height-mark.y-mark.size,size:mark.size,font:selectedFont,color:rgb(...hexRgb(mark.color)),maxWidth:mark.width,lineHeight:mark.size*1.25});
+    page.drawText(mark.text,{x:mark.x,y:height-mark.y-mark.size,size:mark.size,font:selectedFont,color:rgb(...hexRgb(mark.color)),maxWidth:mark.width,lineHeight:mark.size*1.25,opacity:mark.opacity??1});
   }
   return{bytes:await document.save(),usedFallback};
 }

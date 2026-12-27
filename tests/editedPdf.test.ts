@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import fontkit from '@pdf-lib/fontkit';
-import {PDFDocument} from 'pdf-lib';
+import {PDFDict,PDFDocument,PDFName,PDFNumber} from 'pdf-lib';
 import {describe,expect,it} from 'vitest';
 import {exportEditedPdf} from '../src/editedPdf';
 import type {Mark} from '../src/nativeFormat';
@@ -9,6 +9,7 @@ import type {Mark} from '../src/nativeFormat';
 const fileByStyle=(style:{bold?:boolean;italic?:boolean})=>style.bold&&style.italic?'eb-garamond-latin-bold-italic.ttf':style.bold?'eb-garamond-latin-bold.ttf':style.italic?'eb-garamond-latin-italic.ttf':'eb-garamond-latin-regular.ttf';
 const loadFont=async(style:{bold?:boolean;italic?:boolean})=>new Uint8Array(readFileSync(resolve(process.cwd(),'src/assets/fonts',fileByStyle(style))));
 const baseMark=(id:string,overrides:Partial<Mark>={}):Mark=>({id,page:1,x:40,y:50,text:'Sunday worship — 12/20',size:18,color:'#221100',cover:false,width:360,...overrides});
+const pageOpacities=(doc:PDFDocument)=>{const states=doc.getPages()[0].node.Resources()?.lookupMaybe(PDFName.of('ExtGState'),PDFDict);return(states?.keys()||[]).flatMap(key=>{const state=states?.lookupMaybe(key,PDFDict),opacity=state?.lookupMaybe(PDFName.of('ca'),PDFNumber);return opacity?[opacity.asNumber()]:[]})};
 
 describe('edited PDF output',()=>{
  it('embeds all four EB Garamond styles and preserves the source page',async()=>{
@@ -37,10 +38,11 @@ describe('edited PDF output',()=>{
  it('embeds a PNG image overlay with its stored dimensions',async()=>{
   const source=await PDFDocument.create();source.addPage([612,792]);
   const imageData='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL/nwAAAABJRU5ErkJggg==';
-  const mark=baseMark('image',{text:'',x:30,y:40,width:120,height:60,imageData,imageMime:'image/png'});
+  const mark=baseMark('image',{text:'',x:30,y:40,width:120,height:60,imageData,imageMime:'image/png',opacity:.5});
   const result=await exportEditedPdf(await source.save(),[mark],loadFont),output=await PDFDocument.load(result.bytes);
   expect(output.getPageCount()).toBe(1);
   expect(new TextDecoder().decode(result.bytes)).toContain('/Subtype /Image');
+  expect(pageOpacities(output)).toContain(.5);
  });
  it('exports rectangle and line overlays in stored layer order',async()=>{
   const source=await PDFDocument.create();source.addPage([612,792]);
@@ -50,5 +52,11 @@ describe('edited PDF output',()=>{
   expect(output.getPageCount()).toBe(1);
   expect(output.getPages()[0].node.Contents()).toBeDefined();
   expect(result.bytes.byteLength).toBeGreaterThan(500);
+ });
+ it('exports shape and text opacity through PDF transparency states',async()=>{
+  const source=await PDFDocument.create();source.addPage([612,792]);
+  const marks=[baseMark('rect',{text:'',kind:'rect',width:100,height:40,opacity:.4}),baseMark('text',{text:'Faded note',opacity:.6})];
+  const result=await exportEditedPdf(await source.save(),marks,loadFont),output=await PDFDocument.load(result.bytes);
+  expect(pageOpacities(output)).toEqual(expect.arrayContaining([.4,.6]));
  });
 });
