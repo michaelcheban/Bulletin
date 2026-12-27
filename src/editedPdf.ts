@@ -9,7 +9,7 @@ const hexRgb=(hex:string):[number,number,number]=>{const value=hex.replace('#','
 export type FontLoader=(style:OverlayFontStyle)=>Promise<Uint8Array>;
 
 function drawStyledText(page:ReturnType<PDFDocument['getPage']>,mark:Mark,font:Awaited<ReturnType<PDFDocument['embedFont']>>,pageHeight:number):void{
- const size=mark.size,spacing=mark.characterSpacing??0,lineHeight=mark.lineHeight??size*1.25,alignment=mark.textAlign??'left',measure=(text:string)=>font.widthOfTextAtSize(text,size),measureSpaced=(text:string)=>textWidthWithSpacing(text,measure,spacing),lines=wrapTextLines(mark.text,mark.width,measureSpaced),angle=-(mark.rotation??0)*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle),originX=mark.x,originY=pageHeight-mark.y-size,rotatePoint=(x:number,y:number):[number,number]=>{const dx=x-originX,dy=y-originY;return[originX+dx*cos-dy*sin,originY+dx*sin+dy*cos]};
+ const baseSize=mark.size,size=baseSize*(mark.script&&mark.script!=='normal'?.7:1),baselineShift=mark.script==='superscript'?baseSize*.35:mark.script==='subscript'?-baseSize*.2:0,spacing=mark.characterSpacing??0,lineHeight=mark.lineHeight??baseSize*1.25,alignment=mark.textAlign??'left',measure=(text:string)=>font.widthOfTextAtSize(text,size),measureSpaced=(text:string)=>textWidthWithSpacing(text,measure,spacing),lines=wrapTextLines(mark.text,mark.width,measureSpaced),angle=-(mark.rotation??0)*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle),originX=mark.x,originY=pageHeight-mark.y-baseSize+baselineShift,rotatePoint=(x:number,y:number):[number,number]=>{const dx=x-originX,dy=y-originY;return[originX+dx*cos-dy*sin,originY+dx*sin+dy*cos]};
  lines.forEach((line,index)=>{
   const spaces=(line.text.match(/ /g)||[]).length,baseWidth=measureSpaced(line.text),justifySpace=alignment==='justify'&&!line.paragraphLast&&spaces>0?Math.max(0,(mark.width-baseWidth)/spaces):0,textWidth=baseWidth+justifySpace*spaces,offset=alignment==='center'?Math.max(0,(mark.width-textWidth)/2):alignment==='right'?Math.max(0,mark.width-textWidth):0,baseline=originY-index*lineHeight,startX=mark.x+offset;
   if(line.text){
@@ -49,7 +49,7 @@ export async function exportEditedPdf(sourceBytes:Uint8Array,marks:Mark[],fontLo
     const supported=[...mark.text].filter(char=>char!=='\n'&&char!=='\r').every(char=>entry!.face.hasGlyphForCodePoint(char.codePointAt(0)!));
     let selectedFont=entry.font;
     if(!supported){try{fallback.encodeText(mark.text);selectedFont=fallback;usedFallback=true}catch{throw new Error('Unsupported overlay characters are missing from EB Garamond and Helvetica')}}
-    if((mark.textAlign&&mark.textAlign!=='left')||mark.underline||(mark.characterSpacing??0)!==0||mark.lineHeight!==undefined)drawStyledText(page,mark,selectedFont,height);
+    if((mark.textAlign&&mark.textAlign!=='left')||mark.underline||(mark.characterSpacing??0)!==0||mark.lineHeight!==undefined||(mark.script&&mark.script!=='normal'))drawStyledText(page,mark,selectedFont,height);
     else page.drawText(mark.text,{x:mark.x,y:height-mark.y-mark.size,size:mark.size,font:selectedFont,color:rgb(...hexRgb(mark.color)),maxWidth:mark.width,lineHeight:mark.lineHeight??mark.size*1.25,rotate:degrees(-(mark.rotation??0)),opacity:mark.opacity??1});
   }
   return{bytes:await document.save(),usedFallback};

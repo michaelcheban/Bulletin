@@ -80,7 +80,7 @@ function ContinuousPage({ pdf, number, zoom, rotation, marks, root }: {
       return <div key={`cover-${mark.id}`} className="source-cover" aria-hidden="true" style={{ ...position, height: box.height * zoom, rotate: `${box.rotation}deg`, transformOrigin: `0 ${box.height * zoom}px` }} />;
     })}
     {pageMarks.map(mark => <div key={mark.id} className={`mark ${mark.imageData ? 'image-mark' : ''}`} style={{ ...viewerMarkPosition(mark.imageData || mark.kind ? { ...mark, size: (mark.height ?? mark.size) / 1.25, height: mark.height ?? mark.size } : mark, dimensions.width, dimensions.height, zoom, effectiveRotation), height: mark.imageData || mark.kind ? (mark.height ?? mark.size) * zoom : undefined, color: mark.color, fontWeight: mark.bold ? 700 : 400, fontStyle: mark.italic ? 'italic' : 'normal', opacity: mark.opacity ?? 1, rotate: `${mark.rotation ?? 0}deg`, transformOrigin: `0 ${(mark.imageData || mark.kind ? (mark.height ?? mark.size) : mark.size) * zoom}px` }}>
-      {mark.imageData ? <img src={`data:${mark.imageMime};base64,${mark.imageData}`} alt={mark.imageName || 'Inserted image'} draggable={false} /> : mark.text}
+      {mark.imageData ? <img src={`data:${mark.imageMime};base64,${mark.imageData}`} alt={mark.imageName || 'Inserted image'} draggable={false} /> : mark.script && mark.script !== 'normal' ? <span style={{ fontSize: `${mark.size * zoom * .7}px`, position: 'relative', top: `${mark.size * zoom * (mark.script === 'superscript' ? -.35 : .2)}px` }}>{mark.text}</span> : mark.text}
     </div>)}
   </div>;
 }

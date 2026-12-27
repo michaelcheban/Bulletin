@@ -65,6 +65,10 @@ describe('edited PDF output',()=>{
   const source=await PDFDocument.create();source.addPage([612,792]);const mark=baseMark('styled',{text:'Center\nLines',x:40,y:50,width:240,textAlign:'center',underline:true,lineHeight:36,characterSpacing:1}),result=await exportEditedPdf(await source.save(),[mark],loadFont),output=await PDFDocument.load(result.bytes),matrices=pageMatrices(output),contents=output.getPages()[0].node.Contents() as any,operators=inflateSync(contents.lookup(0).getContents()).toString('latin1');
   expect(matrices).toHaveLength(11);expect(matrices[0][4]).toBeGreaterThan(mark.x);expect(matrices[7][5]).toBeCloseTo(matrices[0][5]-36);expect(operators).toContain(' l');expect(operators).toContain('\nS\n');
  });
+ it('exports superscript and subscript at reduced size with shifted baselines',async()=>{
+  const source=await PDFDocument.create();source.addPage([612,792]);const marks=[baseMark('super',{text:'12',x:40,y:50,script:'superscript'}),baseMark('sub',{text:'34',x:40,y:90,script:'subscript'})],result=await exportEditedPdf(await source.save(),marks,loadFont),output=await PDFDocument.load(result.bytes),contents=output.getPages()[0].node.Contents() as any,operators=inflateSync(contents.lookup(0).getContents()).toString('latin1'),matrices=pageMatrices(output);
+  expect(operators.match(/12\.6 Tf/g)).toHaveLength(2);expect(matrices).toHaveLength(2);expect(matrices[0][5]).toBeGreaterThan(matrices[1][5]);expect(matrices[0][5]).toBeCloseTo(730.3);expect(matrices[1][5]).toBeCloseTo(680.4);
+ });
  it('exports shape and text opacity through PDF transparency states',async()=>{
   const source=await PDFDocument.create();source.addPage([612,792]);
   const marks=[baseMark('rect',{text:'',kind:'rect',width:100,height:40,opacity:.4}),baseMark('text',{text:'Faded note',opacity:.6})];
