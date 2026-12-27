@@ -1,6 +1,6 @@
 import {describe,expect,it} from 'vitest';
-import {PDFDocument} from 'pdf-lib';
-import {editPdfPage} from '../src/pageManagement';
+import {degrees,PDFDocument} from 'pdf-lib';
+import {editPdfPage,pageTargetSize,resizePdfPage} from '../src/pageManagement';
 import type {Mark} from '../src/nativeFormat';
 
 const sourcePdf=async()=>{const pdf=await PDFDocument.create();pdf.addPage([612,792]);pdf.addPage([1008,612]);pdf.addPage([595,842]);return pdf.save()};
@@ -26,4 +26,12 @@ describe('PDF page management',()=>{
   expect(pdf.getPages().map(p=>p.getSize().width)).toEqual([612,595,1008]);expect(result.page).toBe(3);expect(result.marks.map(m=>[m.id,m.page])).toEqual([['one',1],['two',3],['three',2]]);
  });
  it('keeps at least one page',async()=>await expect(editPdfPage(await (async()=>{const pdf=await PDFDocument.create();pdf.addPage();return pdf.save()})(),[],1,'delete')).rejects.toThrow(/at least one page/));
+ it('sizes standard and custom sheets in the requested orientation',()=>{
+  expect(pageTargetSize(1008,612,'a4','auto')).toEqual([841.89,595.28]);expect(pageTargetSize(612,792,'legal','landscape')).toEqual([1008,612]);expect(pageTargetSize(612,792,'custom','portrait',[700,500])).toEqual([700,500]);expect(pageTargetSize(612,792,'custom','portrait',[10,20000])).toEqual([72,14400]);
+ });
+ it('resizes one page, fits its content, and transforms its overlay coordinates',async()=>{
+  const source=await sourcePdf(),overlay={...mark('target',2,'2:img:0'),cover:true,coverBox:{x:20,y:30,width:100,height:40},groupId:'g1'},result=await resizePdfPage(source,[overlay,mark('other',1)],2,'letter','landscape'),pdf=await PDFDocument.load(result.bytes),scaled=result.marks[0];
+  expect(pdf.getPageCount()).toBe(3);expect(pdf.getPage(1).getSize()).toEqual({width:792,height:612});expect(pdf.getPage(0).getSize()).toEqual({width:612,height:792});expect(scaled.page).toBe(2);expect(scaled.x).toBeCloseTo(10*792/1008);expect(scaled.y).toBeGreaterThan(0);expect(scaled.width).toBeCloseTo(80*792/1008);expect(scaled.coverBox?.width).toBeCloseTo(100*792/1008);expect(scaled.sourceImageId).toBe('2:img:0');expect(scaled.groupId).toBe('g1');expect(result.marks[1]).toEqual(mark('other',1));
+ });
+ it('rejects resizing a page with a nonzero rotation rather than changing its visual orientation',async()=>{const pdf=await PDFDocument.create();const page=pdf.addPage([612,792]);page.setRotation(degrees(90));await expect(resizePdfPage(await pdf.save(),[],1,'a4','auto')).rejects.toThrow(/rotated PDF page/)});
 });
