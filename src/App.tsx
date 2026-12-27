@@ -22,10 +22,11 @@ const loadPdfjs=async()=>{const p=await import('pdfjs-dist');p.GlobalWorkerOptio
 type SourceRun={id:string;text:string;left:number;top:number;width:number;height:number;x:number;y:number;size:number;pdfWidth:number;bold:boolean;italic:boolean};
 type SourceImage=PdfImagePlacement&{sourceId:string;imageData:string;imageName:string};
 const MAX_SOURCE_IMAGE_PIXELS=5_000_000;
+const resolvePageObject=(objects:any,id:string):Promise<any>=>new Promise(resolve=>{let settled=false;const finish=(value:any)=>{if(settled)return;settled=true;clearTimeout(timer);resolve(value)};const timer=setTimeout(()=>finish(null),1000);try{const immediate=objects.get(id,finish,()=>finish(null));if(immediate!==null&&immediate!==undefined)finish(immediate)}catch{finish(null)}});
 const extractSourceImages=async(pageProxy:any,pageNumber:number,pdfjs:any):Promise<SourceImage[]>=>{
- const operators=await pageProxy.getOperatorList(),pageWidth=pageProxy.view[2]-pageProxy.view[0],pageHeight=pageProxy.view[3]-pageProxy.view[1],placements=collectImagePlacements(operators,pdfjs.OPS,pageWidth,pageHeight),images:SourceImage[]=[];let usedPixels=0;
+ const operators=await pageProxy.getOperatorList(),pageWidth=pageProxy.view[2]-pageProxy.view[0],pageHeight=pageProxy.view[3]-pageProxy.view[1],placements=collectImagePlacements(operators,pdfjs.OPS,pageWidth,pageHeight),images:SourceImage[]=[];let usedPixels=0;const objects=await Promise.all(placements.map(placement=>resolvePageObject(pageProxy.objs,placement.id)));
  for(let index=0;index<placements.length;index++){
-  const placement=placements[index];let object:any;try{object=pageProxy.objs.get(placement.id)}catch{continue}
+  const placement=placements[index],object=objects[index];
   const bitmap=object?.bitmap??(typeof ImageBitmap!=='undefined'&&object instanceof ImageBitmap?object:null),pixels=object?.width&&object?.height?object.width*object.height:0;if((!object?.data&&!bitmap)||pixels<1||pixels>MAX_SOURCE_IMAGE_PIXELS-usedPixels||(object.data&&object.data.length!==pixels*4))continue;
   const canvas=document.createElement('canvas');canvas.width=object.width;canvas.height=object.height;const context=canvas.getContext('2d');if(!context)continue;
   if(bitmap)context.drawImage(bitmap,0,0,object.width,object.height);else context.putImageData(new ImageData(new Uint8ClampedArray(object.data),object.width,object.height),0,0);const imageData=canvas.toDataURL('image/png').split(',')[1];canvas.width=0;canvas.height=0;if(imageData.length>28*1024*1024)continue;usedPixels+=pixels;
