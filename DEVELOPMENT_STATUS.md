@@ -13,7 +13,7 @@ Functional local-first initial release, with a production build and focused auto
 - Untouched export path downloads the stored source bytes without rebuilding the PDF.
 - Edited-export failures distinguish protected/encrypted inputs from general parse failures and keep original download/print guidance visible without modifying source bytes.
 - Fixed-position source text run selection plus overlay add/edit/style/cover/export, source bold/italic inference when PDF.js exposes font metadata, embedded EB Garamond regular/bold/italic/bold italic overlays, pointer drag, resize handle and keyboard width adjustment, original-versus-edited view toggle, and bounded undo/redo; unrelated page coordinates are not reflowed. Overlay edits autosave to browser IndexedDB.
-- `.bulletin` JSON package export/import. Browser-local documents now use IndexedDB with migration from the earlier localStorage library and a quota-limited fallback. Browser check reloaded both migrated local PDFs successfully.
+- `.bulletin` JSON package export/import. Browser-local documents now use IndexedDB with migration from the earlier localStorage library and a quota-limited fallback. Up to ten manual overlay version snapshots can be saved and restored per local document. Browser check reloaded both migrated local PDFs successfully.
 - Standard page selection, 2/4-up output, booklet imposition with four-page padding, and text-based blank-page skip.
 - Pages Function with Access JWT signature/issuer/audience validation and per-subject D1/R2-scoped list/upload/download/delete operations; tests reject missing Access assertions and missing bindings.
 - D1 migration, Wrangler bindings, Git ignore rules, MIT license, documentation, and booklet/range/byte-copy unit tests.
@@ -24,7 +24,7 @@ Functional local-first initial release, with a production build and focused auto
 - Verify encrypted and malformed PDFs through actual sample files; confirm rapid page/zoom changes do not let stale renders overwrite the canvas in a longer document stress run.
 - Add or improve editor support for modifying original text/image/vector objects. Current editor adds text overlays; it is not the required full object conversion/editor.
 - Improve source text grouping and verify style inference against a wider range of PDFs; broaden font coverage beyond the bundled Latin EB Garamond. Drag movement, resize, original comparison toggle, and bounded undo/redo are implemented; automated tests cover their behavior.
-- Implement document versions/recovery and template support.
+- Add template creation/use support. Manual recovery snapshots are implemented for overlay state; validate their behavior through an end-to-end browser restart and decide whether they should be included in `.bulletin` backup packages.
 - Cloudflare Pages project and D1 database/migration are created. R2 is waiting on Cloudflare checkout, which requires accepting terms and authorizing a payment method for recurring charges after free limits; nothing was submitted. Cloudflare Access is not configured, the site is not deployed, and the UI does not yet call the cloud API.
 - The public `Bulletin` repository has MIT licensing, installation/self-hosting guidance, dependency notices, privacy-checked Git history, and GitHub Actions checks. Verify the latest workflow after pushing the current changes.
 - Browser-based repeated-open memory test, responsive/accessibility review, and physical printer verification remain pending.
@@ -40,8 +40,9 @@ Functional local-first initial release, with a production build and focused auto
 
 ## Recent verification
 
-- `npm test`: 53 tests passed.
+- `npm test`: 56 tests passed; browser check saved, edited, and restored a test overlay version, then removed the synthetic test PDF.
 - `npm run build`: passed after dynamic PDF engine splitting. PDF.js/pdf-lib are deferred from the app-shell bundle.
 - Browser check: imported the reference, verified page metadata and search, selected a source date run, applied a covered replacement, exported an edited PDF, and generated booklet output.
 - Browser check: editor supports undo and redo, and a dragged text block changes its stored page coordinates.
+- Automated checks cover source bold/italic inference and local version snapshot isolation, retention, and restoration.
 - `npm audit`: 0 vulnerabilities.
