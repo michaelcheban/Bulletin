@@ -8,7 +8,7 @@ Browser-local release is deployed to https://rbc-bulletinprinting.pages.dev and 
 
 ## Implemented
 
-- Current validation after layer visibility and locking: all 172 automated tests passed under the two-worker cap, production build passed, and `npm audit --omit=dev` reports zero vulnerabilities. The editor’s add, duplicate, move, delete, layer selection, layer naming, hide/unhide, and locked resize prevention passed local browser workflows; the temporary documents and package fixtures were removed.
+- Current validation after layer visibility and locking: all 176 automated tests passed under the two-worker cap, production build passed, and `npm audit --omit=dev` reports zero vulnerabilities. The editor’s add, duplicate, move, delete, layer selection, layer naming, hide/unhide, locked resize prevention, and group/ungroup selection passed local browser workflows; the temporary documents and package fixtures were removed.
 
 - React/TypeScript/Vite application shell with Home, PDF Viewer, Editor, Print Center, Library, and Settings views.
 - PDF import validation (PDF type, 200 MB cap), source preservation in browser storage, distinct user guidance for password-protected versus malformed PDF import failures, PDF.js page render with stale-task cancellation and page-proxy cleanup, page navigation, actual-size/fit-width/fit-page zoom, page jump, rotation, fullscreen, text search, page metadata, and lazy nearby-page thumbnails.
