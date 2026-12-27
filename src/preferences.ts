@@ -1,9 +1,9 @@
 import {PAPER_SIZES,type PaperSize} from './paperSizes';
-import type {PrintLayout,PrintOptions} from './printDocument';
+import type {PrintLayout,PrintOptions,PrintOrientation,StandardPaper,StandardScale} from './printDocument';
 
 export type Theme='light'|'dark'|'system';
-export type Settings={defaultZoom:number;defaultPaperSize:PaperSize;theme:Theme;autosave:boolean;deleteBlank:boolean;defaultPrintLayout:PrintLayout;defaultPagesPerSheet:PrintOptions['pagesPerSheet'];defaultBookletBinding:PrintOptions['bookletBinding'];defaultBookletSides:PrintOptions['bookletSides']};
-export const DEFAULT_SETTINGS:Settings={defaultZoom:60,defaultPaperSize:'legal-landscape',theme:'light',autosave:true,deleteBlank:true,defaultPrintLayout:'Standard',defaultPagesPerSheet:2,defaultBookletBinding:'left',defaultBookletSides:'both'};
+export type Settings={defaultZoom:number;defaultPaperSize:PaperSize;theme:Theme;autosave:boolean;deleteBlank:boolean;defaultPrintLayout:PrintLayout;defaultPagesPerSheet:PrintOptions['pagesPerSheet'];defaultBookletBinding:PrintOptions['bookletBinding'];defaultBookletSides:PrintOptions['bookletSides'];defaultStandardPaper:StandardPaper;defaultStandardOrientation:PrintOrientation;defaultStandardScale:StandardScale};
+export const DEFAULT_SETTINGS:Settings={defaultZoom:60,defaultPaperSize:'legal-landscape',theme:'light',autosave:true,deleteBlank:true,defaultPrintLayout:'Standard',defaultPagesPerSheet:2,defaultBookletBinding:'left',defaultBookletSides:'both',defaultStandardPaper:'source',defaultStandardOrientation:'auto',defaultStandardScale:'actual'};
 
 export function parseSettings(raw:string|null):Settings{
  try{
@@ -18,7 +18,10 @@ export function parseSettings(raw:string|null):Settings{
    defaultPrintLayout:(['Standard','Already arranged spread','Multiple pages per sheet','Booklet'] as string[]).includes(value.defaultPrintLayout)?value.defaultPrintLayout as PrintLayout:DEFAULT_SETTINGS.defaultPrintLayout,
    defaultPagesPerSheet:([2,4,6,9,16] as number[]).includes(value.defaultPagesPerSheet)?value.defaultPagesPerSheet as PrintOptions['pagesPerSheet']:DEFAULT_SETTINGS.defaultPagesPerSheet,
    defaultBookletBinding:value.defaultBookletBinding==='right'?'right':'left',
-   defaultBookletSides:value.defaultBookletSides==='front'||value.defaultBookletSides==='back'?value.defaultBookletSides:DEFAULT_SETTINGS.defaultBookletSides
+   defaultBookletSides:value.defaultBookletSides==='front'||value.defaultBookletSides==='back'?value.defaultBookletSides:DEFAULT_SETTINGS.defaultBookletSides,
+   defaultStandardPaper:(['source','letter','legal','a4','tabloid','custom'] as string[]).includes(value.defaultStandardPaper)?value.defaultStandardPaper as StandardPaper:DEFAULT_SETTINGS.defaultStandardPaper,
+   defaultStandardOrientation:(['auto','portrait','landscape'] as string[]).includes(value.defaultStandardOrientation)?value.defaultStandardOrientation as PrintOrientation:DEFAULT_SETTINGS.defaultStandardOrientation,
+   defaultStandardScale:(['actual','fit','shrink','custom'] as string[]).includes(value.defaultStandardScale)?value.defaultStandardScale as StandardScale:DEFAULT_SETTINGS.defaultStandardScale
   };
  }catch{return DEFAULT_SETTINGS}
 }
