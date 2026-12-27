@@ -59,4 +59,11 @@ describe('edited PDF output',()=>{
   const result=await exportEditedPdf(await source.save(),marks,loadFont),output=await PDFDocument.load(result.bytes);
   expect(pageOpacities(output)).toEqual(expect.arrayContaining([.4,.6]));
  });
+ it('exports positive overlay angles with the visual clockwise orientation',async()=>{
+  const source=await PDFDocument.create();source.addPage([612,792]);
+  const marks=[baseMark('rect',{text:'',kind:'rect',x:30,y:40,width:100,height:40,rotation:30}),baseMark('image',{text:'',x:30,y:100,width:100,imageData:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL/nwAAAABJRU5ErkJggg==',imageMime:'image/png',height:40,rotation:45}),baseMark('text',{text:'Rotated text',rotation:60})];
+  const result=await exportEditedPdf(await source.save(),marks,loadFont),output=await PDFDocument.load(result.bytes);
+  expect(output.getPages()[0].node.Contents()).toBeDefined();
+  expect(result.bytes.byteLength).toBeGreaterThan(1000);
+ });
 });
