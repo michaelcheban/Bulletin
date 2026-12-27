@@ -2,7 +2,7 @@
 
 ## Import and view
 
-Choose **Open PDF** or **Import a bulletin**. Use the left thumbnails and page arrows to navigate, the zoom controls to scale the page, and the search field to find extracted text.
+Choose **Open PDF** or **Import a bulletin**. Use the left thumbnails and page arrows or page-number field to navigate. Zoom with the plus/minus buttons, choose actual size, fit width, or fit page, rotate the view, or enter fullscreen. Thumbnails render as you approach them. Search finds extracted text.
 
 ## Edit text overlays
 

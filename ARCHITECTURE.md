@@ -2,7 +2,7 @@
 
 ## Browser application
 
-`src/App.tsx` owns navigation, browser-local documents, the PDF.js document/render lifecycle, page search, overlay editing, package serialization, and print exports. `src/documentStore.ts` persists full PDF records in IndexedDB and migrates the earlier localStorage library on first load; localStorage remains a fallback when IndexedDB is unavailable. PDF.js renders the visible page only; stale page requests are stopped before they can write to the canvas, and thumbnails render at a small scale and cancel their task when unmounted. pdf-lib copies existing pages for print output and adds new text overlays for changed exports. If no overlay exists, export uses the exact imported source bytes.
+`src/App.tsx` owns navigation, browser-local documents, the PDF.js document/render lifecycle, page search, overlay editing, package serialization, and print exports. `src/documentStore.ts` persists full PDF records in IndexedDB and migrates the earlier localStorage library on first load; localStorage remains a fallback when IndexedDB is unavailable. PDF.js renders the visible page only; stale page requests are stopped before they can write to the canvas, and nearby thumbnails render at a small scale when they approach the viewport and cancel their task when unmounted. Viewer rotation, fit, and overlay display coordinates are computed from the page dimensions; editor coordinates stay in PDF space. pdf-lib copies existing pages for print output and adds new text overlays for changed exports. If no overlay exists, export uses the exact imported source bytes.
 
 `src/shortcuts.ts` resolves desktop key combinations while the app component performs actions. Text inputs and textareas are excluded so browser and text-editing shortcuts remain available. Copy/paste uses a browser-session overlay clipboard.
 
@@ -24,7 +24,7 @@ Pages Function `functions/api/documents/[[path]].ts` verifies `cf-access-jwt-ass
 
 ## Resource handling
 
-Only one main page is rasterized at the selected zoom. A page render is cancelled when a newer render replaces it. Thumbnail canvases are small and their task is cancelled on unmount. Print jobs run sequentially. PDF.js worker is used for parsing/rendering.
+Only one main page is rasterized at the selected zoom. A page render is cancelled when a newer render replaces it. Thumbnail canvases are small and only nearby thumbnails render; each task is cancelled on unmount. Print jobs run sequentially. PDF.js worker is used for parsing/rendering.
 
 ## Current limits
 

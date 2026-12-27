@@ -9,7 +9,7 @@ Browser-local release is deployed to https://rbc-bulletinprinting.pages.dev and 
 ## Implemented
 
 - React/TypeScript/Vite application shell with Home, PDF Viewer, Editor, Print Center, Library, and Settings views.
-- PDF import validation (PDF type, 200 MB cap), source preservation in browser storage, PDF.js page render with stale-task cancellation and page-proxy cleanup, thumbnails, page navigation, zoom, text search, and metadata display.
+- PDF import validation (PDF type, 200 MB cap), source preservation in browser storage, PDF.js page render with stale-task cancellation and page-proxy cleanup, page navigation, actual-size/fit-width/fit-page zoom, page jump, rotation, fullscreen, text search, page metadata, and lazy nearby-page thumbnails.
 - Untouched export path downloads the stored source bytes without rebuilding the PDF.
 - Edited-export failures distinguish protected/encrypted inputs from general parse failures and keep original download/print guidance visible without modifying source bytes.
 - Fixed-position source text run selection plus overlay add/edit/style/cover/export, source bold/italic inference when PDF.js exposes font metadata, embedded EB Garamond regular/bold/italic/bold italic overlays, pointer drag, resize handle and keyboard width adjustment, original-versus-edited view toggle, and bounded undo/redo; unrelated page coordinates are not reflowed. Overlay edits autosave to browser IndexedDB.
@@ -42,7 +42,7 @@ Browser-local release is deployed to https://rbc-bulletinprinting.pages.dev and 
 
 ## Recent verification
 
-- `npm test`: 89 tests passed with a two-worker cap. A local UI smoke test imported a synthetic 10-page PDF, selected odd pages and 9-up vertical order with borders, then exported one sheet; `pdfinfo` confirmed 1 output page and `pdftotext -layout` confirmed pages 1, 3, 5, 7, and 9 in vertical order. Browser checks also confirmed edited print output, local persistence/version recovery, template copies, and shortcut navigation. Production Home, PDF Viewer, Editor, and Print Center empty states rendered at desktop and mobile widths without horizontal overflow; no console errors were observed.
+- `npm test`: 93 tests passed with a two-worker cap. A local UI smoke test imported a synthetic 10-page PDF, selected odd pages and 9-up vertical order with borders, then exported one sheet; `pdfinfo` confirmed 1 output page and `pdftotext -layout` confirmed pages 1, 3, 5, 7, and 9 in vertical order. Browser checks also confirmed edited print output, local persistence/version recovery, template copies, and shortcut navigation. Production Home and Print Center rendered at 1280 px; Home and PDF Viewer rendered at 390 px without horizontal overflow. The mobile viewport metrics were 390 px document width for a 390 px viewport.
 - `npm run build`: passed after dynamic PDF engine splitting. PDF.js/pdf-lib are deferred from the app-shell bundle.
 - Browser check: imported the reference, verified page metadata and search, selected a source date run, applied a covered replacement, exported an edited PDF, and generated booklet output.
 - Browser check: editor supports undo and redo, and a dragged text block changes its stored page coordinates.
