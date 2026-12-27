@@ -25,6 +25,12 @@ describe('PDF page management',()=>{
   const result=await editPdfPage(await sourcePdf(),[mark('one',1),mark('two',2),mark('three',3)],2,'move-down'),pdf=await PDFDocument.load(result.bytes);
   expect(pdf.getPages().map(p=>p.getSize().width)).toEqual([612,595,1008]);expect(result.page).toBe(3);expect(result.marks.map(m=>[m.id,m.page])).toEqual([['one',1],['two',3],['three',2]]);
  });
+ it('rotates one page persistently while retaining its overlays and other page state',async()=>{
+  const bytes=await sourcePdf(),overlay=mark('kept',2,'2:img:0'),turned=await editPdfPage(bytes,[overlay,mark('other',1)],2,'rotate-clockwise'),rotated=await PDFDocument.load(turned.bytes);
+  expect(rotated.getPage(1).getRotation().angle).toBe(90);expect(rotated.getPage(0).getRotation().angle).toBe(0);expect(turned.marks).toEqual([overlay,mark('other',1)]);
+  const restored=await editPdfPage(turned.bytes,turned.marks,2,'rotate-counterclockwise'),normalized=await PDFDocument.load(restored.bytes);
+  expect(normalized.getPage(1).getRotation().angle).toBe(0);expect(restored.marks).toEqual(turned.marks);
+ });
  it('keeps at least one page',async()=>await expect(editPdfPage(await (async()=>{const pdf=await PDFDocument.create();pdf.addPage();return pdf.save()})(),[],1,'delete')).rejects.toThrow(/at least one page/));
  it('sizes standard and custom sheets in the requested orientation',()=>{
   expect(pageTargetSize(1008,612,'a4','auto')).toEqual([841.89,595.28]);expect(pageTargetSize(612,792,'legal','landscape')).toEqual([1008,612]);expect(pageTargetSize(612,792,'custom','portrait',[700,500])).toEqual([700,500]);expect(pageTargetSize(612,792,'custom','portrait',[10,20000])).toEqual([72,14400]);

@@ -1,6 +1,6 @@
 import type {Mark} from './nativeFormat';
 
-export type PageAction='add'|'duplicate'|'delete'|'move-up'|'move-down';
+export type PageAction='add'|'duplicate'|'delete'|'move-up'|'move-down'|'rotate-clockwise'|'rotate-counterclockwise';
 export type PageEditResult={bytes:Uint8Array;marks:Mark[];page:number};
 export type PagePaper='letter'|'legal'|'a4'|'a3'|'a5'|'tabloid'|'custom';
 export type PageOrientation='auto'|'portrait'|'landscape';
@@ -24,7 +24,12 @@ export async function resizePdfPage(bytes:Uint8Array,marks:Mark[],currentPage:nu
 
 /** Apply a structural page edit while keeping overlay page numbers aligned with the new PDF order. */
 export async function editPdfPage(bytes:Uint8Array,marks:Mark[],currentPage:number,action:PageAction):Promise<PageEditResult>{
- const {PDFDocument}=await import('pdf-lib'),source=await PDFDocument.load(bytes),count=source.getPageCount(),index=Math.max(0,Math.min(count-1,currentPage-1));
+ const {PDFDocument,degrees}=await import('pdf-lib'),source=await PDFDocument.load(bytes),count=source.getPageCount(),index=Math.max(0,Math.min(count-1,currentPage-1));
+ if(action==='rotate-clockwise'||action==='rotate-counterclockwise'){
+  const page=source.getPage(index),delta=action==='rotate-clockwise'?90:-90,current=page.getRotation().angle,angle=((current+delta)%360+360)%360;
+  page.setRotation(degrees(angle));
+  return{bytes:await source.save(),marks,page:index+1};
+ }
  if(action==='delete'&&count===1)throw new Error('A document must keep at least one page');
  if((action==='move-up'&&index===0)||(action==='move-down'&&index===count-1))return{bytes,marks,page:index+1};
  let order=Array.from({length:count},(_,i)=>i),page=action==='duplicate'?index+2:index+1;
