@@ -51,4 +51,4 @@ This checklist tracks the original master specification together with the later 
 - Cloud documents API: intentionally unavailable; `/api/documents` returns 404.
 - R2 activation: pending Cloudflare checkout and billing authorization; no purchase or billing approval was made.
 - Cloudflare Access: not configured.
-- Latest recorded checks: 223 Vitest tests, Node memory probe in CI, production build, and dependency audit.
+- Latest release commit: `81e81c0` (`Measure text overflow with selected overlay fonts`). GitHub CI passed 225 Vitest tests, the Node memory probe, production build, and dependency audit. The same commit was deployed to Pages; the stable URL and JavaScript/CSS assets returned HTTP 200, and the disabled `/api/documents` route returned 404. Desktop page rendering was visually checked in the integrated browser. Mobile production viewport behavior has earlier recorded checks; this exact release was not separately rechecked at a mobile viewport.
