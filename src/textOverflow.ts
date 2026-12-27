@@ -1,4 +1,10 @@
 export type TextOverflow={lines:number;requiredHeight:number;horizontal:boolean;vertical:boolean;overflow:boolean};
+export type OverlayMeasurementFont={size:number;bold?:boolean;italic?:boolean;customFamily?:string};
+
+export function overlayMeasurementFont({size,bold=false,italic=false,customFamily}:OverlayMeasurementFont):string {
+ const family=customFamily??'EB Garamond';
+ return `${italic?'italic ':''}${bold?700:400} ${Math.max(1,size)}px "${family}", serif`;
+}
 
 export function inspectTextOverflow(text:string,width:number,lineHeight:number,availableHeight:number,measureText:(value:string)=>number):TextOverflow {
  const maxWidth=Math.max(0,width),lineHeightSafe=Math.max(0,lineHeight),availableHeightSafe=Math.max(0,availableHeight);
