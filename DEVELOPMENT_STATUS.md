@@ -12,6 +12,8 @@ Browser-local release is deployed to https://rbc-bulletinprinting.pages.dev and 
 
 - Fixed text-overflow measurements now use the selected overlay font family, weight, and italic style instead of measuring every overlay as EB Garamond. Unit tests cover custom and default font descriptors.
 
+- Print Center blank-page detection now checks extracted text and PDF.js painting operators. It retains image-only, vector-only, and conservatively detected text pages instead of treating every textless page as blank. A generated-PDF regression test checks empty, raster, and vector pages. Local validation passes 233 tests, the production build, and the 40-cycle PDF.js heap probe; this change is awaiting CI and deployment.
+
 - Release `81e81c0` is deployed to the stable Pages URL. GitHub CI passed all 225 tests, the Node memory probe, production build, and dependency audit. The stable URL and app JS/CSS assets return HTTP 200; `/api/documents` returns 404. The production page was checked in the integrated browser at 390 × 844 and 1280 × 900: both showed the Home heading with no horizontal overflow; the mobile view showed collapsed navigation and stacked workspace cards. The temporary viewport override was reset after verification.
 
 - An app-level accessibility regression test runs axe-core default rules and a focused accessible-name check across empty views and populated local document views. It found no axe violations in those Happy DOM states and checks the skip link and focusable main landmark. Browser and screen-reader conformance still need a complete audit.
