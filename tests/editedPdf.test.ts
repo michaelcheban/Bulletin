@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
+import {inflateSync} from 'node:zlib';
 import fontkit from '@pdf-lib/fontkit';
 import {PDFDict,PDFDocument,PDFName,PDFNumber} from 'pdf-lib';
 import {describe,expect,it} from 'vitest';
@@ -10,6 +11,7 @@ const fileByStyle=(style:{bold?:boolean;italic?:boolean})=>style.bold&&style.ita
 const loadFont=async(style:{bold?:boolean;italic?:boolean})=>new Uint8Array(readFileSync(resolve(process.cwd(),'src/assets/fonts',fileByStyle(style))));
 const baseMark=(id:string,overrides:Partial<Mark>={}):Mark=>({id,page:1,x:40,y:50,text:'Sunday worship — 12/20',size:18,color:'#221100',cover:false,width:360,...overrides});
 const pageOpacities=(doc:PDFDocument)=>{const states=doc.getPages()[0].node.Resources()?.lookupMaybe(PDFName.of('ExtGState'),PDFDict);return(states?.keys()||[]).flatMap(key=>{const state=states?.lookupMaybe(key,PDFDict),opacity=state?.lookupMaybe(PDFName.of('ca'),PDFNumber);return opacity?[opacity.asNumber()]:[]})};
+const pageMatrices=(doc:PDFDocument)=>{const contents=doc.getPages()[0].node.Contents() as any,streams=Array.from({length:contents.size()},(_,index)=>contents.lookup(index));return streams.flatMap((stream:any)=>new TextDecoder().decode(inflateSync(stream.getContents())).split('\n').flatMap(line=>{const match=line.match(/^([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+) (?:cm|Tm)$/);return match?[[Number(match[1]),Number(match[2]),Number(match[3]),Number(match[4]),Number(match[5]),Number(match[6])]]:[]}))};
 
 describe('edited PDF output',()=>{
  it('embeds all four EB Garamond styles and preserves the source page',async()=>{
@@ -63,7 +65,7 @@ describe('edited PDF output',()=>{
   const source=await PDFDocument.create();source.addPage([612,792]);
   const marks=[baseMark('rect',{text:'',kind:'rect',x:30,y:40,width:100,height:40,rotation:30}),baseMark('image',{text:'',x:30,y:100,width:100,imageData:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL/nwAAAABJRU5ErkJggg==',imageMime:'image/png',height:40,rotation:45}),baseMark('text',{text:'Rotated text',rotation:60})];
   const result=await exportEditedPdf(await source.save(),marks,loadFont),output=await PDFDocument.load(result.bytes);
-  expect(output.getPages()[0].node.Contents()).toBeDefined();
-  expect(result.bytes.byteLength).toBeGreaterThan(1000);
+  const matrices=pageMatrices(output);
+  for(const angle of [30,45,60])expect(matrices.some(([a,b,c,d])=>Math.abs(a-Math.cos(angle*Math.PI/180))<1e-8&&Math.abs(b+Math.sin(angle*Math.PI/180))<1e-8&&Math.abs(c-Math.sin(angle*Math.PI/180))<1e-8&&Math.abs(d-Math.cos(angle*Math.PI/180))<1e-8)).toBe(true);
  });
 });
