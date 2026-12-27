@@ -23,9 +23,10 @@ export async function exportEditedPdf(sourceBytes:Uint8Array,marks:Mark[],fontLo
       page.drawImage(image,{x:mark.x,y:height-mark.y-(mark.height??mark.size),width:mark.width,height:mark.height??mark.size,rotate:degrees(-(mark.rotation??0)),opacity:mark.opacity??1});
       continue;
     }
-    if(mark.kind==='rect'||mark.kind==='line'){
-      const boxHeight=mark.kind==='line'?Math.max(1,mark.height??mark.size):Math.max(1,mark.height??mark.size);
-      page.drawRectangle({x:mark.x,y:height-mark.y-boxHeight,width:mark.width,height:boxHeight,rotate:degrees(-(mark.rotation??0)),color:rgb(...hexRgb(mark.color)),opacity:mark.opacity??1});
+    if(mark.kind==='rect'||mark.kind==='line'||mark.kind==='ellipse'){
+      const boxHeight=Math.max(1,mark.height??mark.size),stroke=mark.kind!=='line'&&mark.strokeColor&&mark.strokeWidth&&mark.strokeWidth>0?{borderColor:rgb(...hexRgb(mark.strokeColor)),borderWidth:mark.strokeWidth,borderOpacity:mark.opacity??1}:{};
+      if(mark.kind==='ellipse')page.drawEllipse({x:mark.x+mark.width/2,y:height-mark.y-boxHeight/2,xScale:mark.width/2,yScale:boxHeight/2,rotate:degrees(-(mark.rotation??0)),color:rgb(...hexRgb(mark.color)),opacity:mark.opacity??1,...stroke});
+      else page.drawRectangle({x:mark.x,y:height-mark.y-boxHeight,width:mark.width,height:boxHeight,rotate:degrees(-(mark.rotation??0)),color:rgb(...hexRgb(mark.color)),opacity:mark.opacity??1,...stroke});
       continue;
     }
     if(mark.cover){const cover=coverGeometry(mark);page.drawRectangle({x:cover.x,y:height-cover.y-cover.height,width:cover.width,height:cover.height,rotate:degrees(-cover.rotation),color:rgb(1,1,1)});}

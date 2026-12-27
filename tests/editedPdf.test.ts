@@ -56,6 +56,11 @@ describe('edited PDF output',()=>{
   expect(output.getPages()[0].node.Contents()).toBeDefined();
   expect(result.bytes.byteLength).toBeGreaterThan(500);
  });
+ it('exports a filled ellipse with a colored outline and opacity',async()=>{
+  const source=await PDFDocument.create();source.addPage([612,792]);
+  const result=await exportEditedPdf(await source.save(),[baseMark('ellipse',{text:'',kind:'ellipse',x:40,y:55,width:160,height:90,color:'#336699',strokeColor:'#cc2211',strokeWidth:2,opacity:.5})],loadFont),output=await PDFDocument.load(result.bytes),contents=output.getPages()[0].node.Contents() as any,operators=inflateSync(contents.lookup(0).getContents()).toString('latin1');
+  expect(pageOpacities(output)).toContain(.5);expect(operators).toMatch(/\bc\b/);expect(operators).toContain('2 w');expect(operators).toContain(' RG');
+ });
  it('exports shape and text opacity through PDF transparency states',async()=>{
   const source=await PDFDocument.create();source.addPage([612,792]);
   const marks=[baseMark('rect',{text:'',kind:'rect',width:100,height:40,opacity:.4}),baseMark('text',{text:'Faded note',opacity:.6})];
