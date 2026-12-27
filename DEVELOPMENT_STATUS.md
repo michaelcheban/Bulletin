@@ -14,6 +14,8 @@ Browser-local release is deployed to https://rbc-bulletinprinting.pages.dev and 
 
 - Text overlays can load permitted local TTF/OTF fonts (up to 10 MB) for browser preview and PDF embedding. Custom font data and display names persist in native Bulletin packages and remain local. Package validation bounds data and checks the TrueType/OpenType signature. Tests cover signature/size checks, package round-trip, and selectable custom-font export.
 
+- Current local startup smoke check: Vite became ready on `127.0.0.1:5173`; the app shell and entry module returned HTTP 200. The server was stopped after verification.
+
 - Current validation after extended EB Garamond subsets and local storage reporting: all 222 automated tests pass under the two-worker cap; production build passes and `npm audit` reports zero vulnerabilities. Booklet tests extract text from generated PDFs to verify actual face pairings for 4, 8, and 12 pages, five-page padding, front/back selection, and right binding. Page tests verify persisted rotation and overlay-coordinate retention, page-scoped and selected-element overlay reset, including locked and unrelated mark retention; ellipse, stroke, and text layout package/export tests; rotated object geometry has explicit-height coverage. Editor add, duplicate, move, delete, layer selection/naming, hide/unhide, locked resize prevention, group/ungroup selection, and page resizing with selectable source text passed local browser workflows; synthetic documents and fixtures were removed.
 
 - React/TypeScript/Vite application shell with Home, PDF Viewer, Editor, Print Center, Library, and Settings views.
