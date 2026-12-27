@@ -8,7 +8,7 @@ Browser-local release is deployed to https://rbc-bulletinprinting.pages.dev and 
 
 ## Implemented
 
-- A real bundled TTF now passes through the editor UI test: local file selection, validation, preview font registration, and custom family assignment are covered in Happy DOM. The app-level export path remains covered by the edited-PDF tests; PDF.js browser-worker startup is outside the simulated-DOM test boundary.
+- A real bundled TTF passes through the editor UI test: local file input, validation, preview font registration, and custom family assignment are covered in Happy DOM. The export confirmation now correctly says “embedded text overlays” for custom fonts too. The app-level export path remains covered by edited-PDF tests; PDF.js worker startup is outside the simulated-DOM test boundary.
 
 - Text overlays can load permitted local TTF/OTF fonts (up to 10 MB) for browser preview and PDF embedding. Custom font data and display names persist in native Bulletin packages and remain local. Package validation bounds data and checks the TrueType/OpenType signature. Tests cover signature/size checks, package round-trip, and selectable custom-font export.
 
@@ -112,9 +112,9 @@ Browser-local release is deployed to https://rbc-bulletinprinting.pages.dev and 
 
 - Settings storage reporting now estimates source PDF payloads, serialized overlay state, embedded overlay images, saved overlay versions, and document metadata. Readable byte units replace the prior PDF-only kilobyte estimate. Focused coverage and the full 211-test suite pass; the production build passes. The change is deployed to the stable Pages URL; a live Settings check displayed the estimate for a temporary blank PDF, which was then deleted. GitHub CI passed tests, build, and audit.
 
-- Custom font uploads and embedded custom-font PDF export are implemented. The local font input and visual preview are covered by helper and export tests; production browser file-picker/font-preview verification remains pending because the integrated browser control does not expose a file chooser setter.
+- Custom font uploads and embedded custom-font PDF export are implemented. The local font input and visual preview are covered by helper/export tests and a UI integration test that injects a real bundled TTF through the app file input. Native operating-system file-picker interaction in a live browser remains unverified because the integrated browser control cannot set chooser files.
 
-- Editor history size estimates now include text, image, and custom-font payloads as well as PDF data, so large locally embedded assets are covered by the 128 MiB cap. Tests verify image/font payload weights and unique retained-state keys. Production browser verification of an actual local font file remains pending; the integrated browser offers no file-chooser setter.
+- Editor history size estimates now include text, image, and custom-font payloads as well as PDF data, so large locally embedded assets are covered by the 128 MiB cap. Tests verify image/font payload weights and unique retained-state keys. A real bundled TTF is now exercised by the UI integration test; the integrated browser still cannot validate the native file chooser interaction.
 
 - Native-package custom-font validation now enforces the same 10 MB decoded-size cap as direct file upload, in addition to its TrueType/OpenType signature check. The boundary and malformed-signature tests pass within the 219-test suite.
 
