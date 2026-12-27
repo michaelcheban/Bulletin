@@ -43,11 +43,12 @@ Open the local Vite URL shown in the terminal. Import a PDF from **Open PDF**. D
 
 ```sh
 npm test
+npm run test:memory
 npm run build
 npm run preview
 ```
 
-Vitest runs focused unit tests. Keep browser-based PDF checks sequential to limit memory use. The actual reference bulletin belongs outside this repository and is intentionally excluded from Git.
+Vitest runs focused unit tests. `npm run test:memory` performs 40 sequential synthetic 12-page PDF.js open/read/destroy cycles and reports post-GC Node heap samples. It requires `--expose-gc` and does not measure browser, GPU, or canvas memory. Keep browser-based PDF checks sequential to limit memory use. The actual reference bulletin belongs outside this repository and is intentionally excluded from Git.
 
 ## Cloudflare self-hosting
 

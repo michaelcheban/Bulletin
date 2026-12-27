@@ -47,4 +47,4 @@ The static deployment does not publish Pages Functions and returns 404 for `/api
 
 ## Development and verification
 
-Use `npm run dev` for local development, `npm test -- --maxWorkers=2` for unit tests, and `npm run build` for the production build. `npm run deploy` builds and stages only static assets. Keep browser PDF checks sequential to limit memory use. See [TESTING.md](TESTING.md), [DEPLOYMENT.md](DEPLOYMENT.md), and [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) for current evidence and open requirements.
+Use `npm run dev` for local development, `npm test -- --maxWorkers=2` for unit tests, `npm run test:memory` for the bounded Node PDF.js heap probe, and `npm run build` for the production build. `npm run deploy` builds and stages only static assets. Keep browser PDF checks sequential to limit memory use. See [TESTING.md](TESTING.md), [DEPLOYMENT.md](DEPLOYMENT.md), and [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) for current evidence and open requirements.
