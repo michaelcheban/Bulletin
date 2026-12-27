@@ -1,10 +1,14 @@
 import {describe,expect,it} from 'vitest';
 import {PDFDocument} from 'pdf-lib';
+import {getDocument} from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {composePrintDocument,gridDimensions,selectPrintPages,standardScaleFactor,standardTargetSize,type PrintOptions} from '../src/printDocument';
+import {bookletPairs} from '../src/pdfOps';
 
 const options=(overrides:Partial<PrintOptions>={}):PrintOptions=>({layout:'Multiple pages per sheet',pageRange:'',pageFilter:'all',currentPage:1,reverseOrder:false,pagesPerSheet:4,ordering:'horizontal',margin:18,spacing:8,borders:false,bookletBinding:'left',bookletSides:'both',...overrides});
 async function source(pageCount:number,width=612,height=792){const doc=await PDFDocument.create();for(let i=0;i<pageCount;i++)doc.addPage([width,height]).drawText(`Page ${i+1}`);return new Uint8Array(await doc.save())}
 async function output(bytes:Uint8Array){return PDFDocument.load(bytes)}
+async function labeledSource(pageCount:number){const doc=await PDFDocument.create();for(let i=1;i<=pageCount;i++)doc.addPage([612,792]).drawText(`P${i}`,{x:60,y:700,size:16});return new Uint8Array(await doc.save())}
+async function extractedPageText(bytes:Uint8Array){const loading=getDocument({data:new Uint8Array(bytes),standardFontDataUrl:`${new URL('../node_modules/pdfjs-dist/standard_fonts/',import.meta.url).href}/`});const doc=await loading.promise;try{const pages:string[][]=[];for(let i=1;i<=doc.numPages;i++){const content=await(await doc.getPage(i)).getTextContent();pages.push(content.items.flatMap(item=>'str'in item&&item.str?[item.str]:[]))}return pages}finally{await loading.destroy()}}
 
 describe('print page selection',()=>{
  it('filters odd and even pages after the requested range',()=>{
@@ -69,5 +73,36 @@ describe('booklet sides and binding',()=>{
  it('supports right binding without changing sheet count',async()=>{
   const result=await output(await composePrintDocument(await source(8),Array.from({length:8},(_,i)=>i),options({layout:'Booklet',bookletBinding:'right'})));
   expect(result.getPageCount()).toBe(4);
+ });
+ it.each([
+  [4,[[3,0],[1,2]]],
+  [8,[[7,0],[1,6],[5,2],[3,4]]],
+  [12,[[11,0],[1,10],[9,2],[3,8],[7,4],[5,6]]],
+ ] as const)('pairs all pages in correct outside-in order for %i pages', (count,pairs)=>{
+  expect(bookletPairs(count)).toEqual(pairs);
+ });
+ it('pads a non-multiple of four at the outside and preserves page order',async()=>{
+  expect(bookletPairs(5)).toEqual([[-1,0],[1,-1],[-1,2],[3,4]]);
+  const sourceBytes=await labeledSource(5),result=await composePrintDocument(sourceBytes,[0,1,2,3,4],options({layout:'Booklet'}));
+  expect(await extractedPageText(result)).toEqual([['P1'],['P2'],['P3'],['P4','P5']]);
+ });
+ it('emits the expected 4, 8, and 12 page face pairings in the print-ready PDF',async()=>{
+  for(const count of [4,8,12]){
+   const sourceBytes=await labeledSource(count),pairs=bookletPairs(count).map(pair=>pair.filter(index=>index>=0).map(index=>`P${index+1}`));
+   const result=await composePrintDocument(sourceBytes,Array.from({length:count},(_,i)=>i),options({layout:'Booklet'}));
+   expect(await extractedPageText(result)).toEqual(pairs);
+  }
+ });
+ it('exports front and back faces with the correct page pairings',async()=>{
+  const sourceBytes=await labeledSource(8),indices=Array.from({length:8},(_,i)=>i);
+  const front=await composePrintDocument(sourceBytes,indices,options({layout:'Booklet',bookletSides:'front'}));
+  const back=await composePrintDocument(sourceBytes,indices,options({layout:'Booklet',bookletSides:'back'}));
+  expect(await extractedPageText(front)).toEqual([['P8','P1'],['P6','P3']]);
+  expect(await extractedPageText(back)).toEqual([['P2','P7'],['P4','P5']]);
+ });
+ it('mirrors each sheet pair for right binding',async()=>{
+  const sourceBytes=await labeledSource(8),indices=Array.from({length:8},(_,i)=>i);
+  const result=await composePrintDocument(sourceBytes,indices,options({layout:'Booklet',bookletBinding:'right'}));
+  expect(await extractedPageText(result)).toEqual([['P1','P8'],['P7','P2'],['P3','P6'],['P5','P4']]);
  });
 });
