@@ -15,3 +15,5 @@ Select a document and optional page range such as `1-4, 6`. Standard output copi
 ## Save and recover
 
 Imported documents and overlay edits are saved in browser IndexedDB. The **Auto-save edits** setting controls automatic overlay saves; imports, deletes, and **Save changes** persist immediately. In the editor, choose **Save version** to make a recovery point for the current overlays. Bulletin keeps the ten newest snapshots for that document; choose a saved time and **Restore version** to load its overlays. Use **Save Bulletin package** or the Library download control for a portable `.bulletin` backup of the current document state. Import a package from Library to restore it. Clearing browser site data removes local documents and their local recovery points.
+
+Use **Save as template** on a library card to keep its PDF and current overlays available as a starting point. **Use template** creates an independent local copy; edit that copy for the next bulletin while the saved template stays intact.
