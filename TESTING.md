@@ -2,7 +2,7 @@
 
 Run `npm test -- --maxWorkers=2`, `npm run build`, and `npm audit`. The current suite passes 234 tests. `npm run test:memory` runs a separate 40-cycle Node heap probe with an embedded project font and a 1 GiB V8 cap.
 
-The Library deletion UI test seeds one local test record and verifies that a rejected confirmation preserves it and an accepted confirmation removes it.
+The Library deletion UI test seeds one local test record and verifies that a rejected confirmation preserves it and an accepted confirmation removes it. Production browser verification of `6d51770` repeated both paths with a disposable blank PDF and left the library empty.
 
 Production check for `dc4006a`: imported a generated three-page PDF containing one blank page, one raster-only page, and one vector-only page. With blank-page skipping on, Print Center produced two output pages; `pdfinfo` confirmed two Letter pages and `pdfimages -list` confirmed the raster survived. The synthetic document and downloaded output were deleted afterward. The deployed page also loaded at 390 × 844 and 1280 × 900 without horizontal overflow.
 
