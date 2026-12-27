@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {filterLibraryDocuments,sortLibraryDocuments} from '../src/library';
+import {createLibraryPdf,filterLibraryDocuments,sortLibraryDocuments} from '../src/library';
 
 const documents=[
  {id:'1',name:'Sunday Bulletin.pdf'},
@@ -22,4 +22,11 @@ describe('local library search and filters',()=>{
  });
  it('sorts creation date newest first and uses modified time for older records without a creation date',()=>expect(sortLibraryDocuments(sortable,'created').map(doc=>doc.id)).toEqual(['m','a','z']));
  it('sorts modification date newest first',()=>expect(sortLibraryDocuments(sortable,'modified').map(doc=>doc.id)).toEqual(['z','m','a']));
+});
+
+describe('print-ready library records',()=>{
+ it('keeps a separate PDF with fresh timestamps and no editable overlays',()=>{
+  const saved=createLibraryPdf('cHJpbnQ=',{id:'print',name:'Sunday-booklet.pdf',now:42});
+  expect(saved).toEqual({id:'print',name:'Sunday-booklet.pdf',bytes:'cHJpbnQ=',created:42,updated:42,marks:[]});
+ });
 });

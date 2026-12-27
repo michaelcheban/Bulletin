@@ -10,6 +10,8 @@ Browser-local release is deployed to https://rbc-bulletinprinting.pages.dev and 
 
 ## Implemented
 
+- Print Center now separates **Download print-ready PDF** from **Save to library**. The latter stores a fresh local document with the generated PDF bytes and no overlays; the original document remains unchanged. `tests/library.test.ts` covers the independent record shape. Production persistence and desktop/mobile layout verification are pending this release.
+
 - Fixed text-overflow measurements now use the selected overlay font family, weight, and italic style instead of measuring every overlay as EB Garamond. Unit tests cover custom and default font descriptors.
 
 - Print Center blank-page detection now checks extracted text and PDF.js painting operators. It retains image-only, vector-only, and conservatively detected text pages instead of treating every textless page as blank. Commit `dc4006a` passed CI with 233 tests, the 40-cycle PDF.js heap probe, production build, and dependency audit, then deployed to Pages. A synthetic three-page PDF was imported in production and printed with blank-page skipping enabled; the generated PDF contained two pages and retained the raster page. The synthetic library record, fixture, and download were removed. The deployment was also checked at 390 × 844 and 1280 × 900 with no horizontal overflow.

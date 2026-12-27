@@ -36,6 +36,8 @@ Use **Save as template** on a library card to keep its PDF and current overlays 
 
 Open **Library** and search by the document filename. Choose **Templates** to show only documents marked as reusable templates; choose **All documents** to return to the full local list. Use **Library sort** to order by name, creation date, or modification date. If no rows match, clear the search and filter from the empty state.
 
+In Print Center, choose **Download print-ready PDF** to export the selected layout, or **Save to library** to keep that generated PDF as a separate browser-local document. The saved print PDF has its own name and document identity; the original document and its editable overlays remain unchanged. Exported print PDFs contain their prepared pages as the PDF source.
+
 ## Keyboard shortcuts
 
 On desktop, use Ctrl/Cmd+O to open a PDF, Ctrl/Cmd+S to save the current document, and Ctrl/Cmd+P to open Print Center. Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z undo and redo. In the Editor, Ctrl/Cmd+C copies the selected overlay, Ctrl/Cmd+V pastes it, Ctrl/Cmd+D duplicates it, Delete removes it, and arrow keys move it by one PDF point (Shift+arrow moves ten points). Escape deselects. Ctrl/Cmd+F focuses document search in PDF Viewer. Shortcuts do not intercept normal typing in text fields.
