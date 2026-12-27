@@ -26,7 +26,7 @@ Browser-local release is deployed to https://rbc-bulletinprinting.pages.dev and 
 
 ## Still required for complete goal
 
-- Verify encrypted and malformed PDFs through actual sample files; confirm rapid page/zoom changes do not let stale renders overwrite the canvas in a longer document stress run.
+- Longer stress testing remains open. Synthetic password-protected and malformed PDFs were imported and produced distinct safe guidance. A short 12-page browser pass rapidly changed pages and zoom, then entered/exited the Editor three times without browser errors or growth in canvas count; longer repeated-open/export memory measurement remains pending.
 - Improve editing of original PDF objects: supported text runs and axis-aligned decoded image XObjects now use replacement overlays, while rotated, clipped, repeated, masked, oversized, and unsupported images plus vector paths remain in the source page. Synthetic and private-reference embedded-image replacements were selected, moved, and exported in the browser; their source covers stayed at the original coordinates. Richer mixed-run formatting and overflow detection remain open.
 - Improve source text grouping and verify style inference against a wider range of PDFs; broaden font coverage beyond the bundled Latin EB Garamond. Drag movement, resize, original comparison toggle, and bounded undo/redo are implemented; automated tests cover their behavior.
 - Browser-local overlay version snapshots and PDF/overlay template copies are implemented. Template creation/use passed a browser smoke check. Saved overlay snapshot recovery survived a full browser reload and restored the earlier overlay state.
