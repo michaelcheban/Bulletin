@@ -43,3 +43,7 @@ On desktop, use Ctrl/Cmd+O to open a PDF, Ctrl/Cmd+S to save the current documen
 ### Printer dialog preferences
 
 Print Center shows copies, collation, duplex, and color reminders beside the print layout. The browser cannot set physical printer options; choose those values in the system print dialog. In Settings, customize their defaults. **Use church bulletin preset** prepares an already-arranged spread in landscape at the source page size and restores the saved reminder values (50 copies, collated, flip short edge, color by default). Confirm your printer’s supported settings and paper in its dialog.
+
+## Storage estimate
+
+Settings reports an estimated content size for local documents, including PDF payloads, overlay state and images, saved overlay versions, and document metadata. It is an approximation; browser storage limits vary. Export a Bulletin package for a separate backup.
