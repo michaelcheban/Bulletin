@@ -1,12 +1,17 @@
 import {describe,expect,it} from 'vitest';
 import {degrees,PDFDocument} from 'pdf-lib';
-import {editPdfPage,pageTargetSize,resizePdfPage} from '../src/pageManagement';
+import {editPdfPage,pageTargetSize,resetPageOverlays,resizePdfPage} from '../src/pageManagement';
 import type {Mark} from '../src/nativeFormat';
 
 const sourcePdf=async()=>{const pdf=await PDFDocument.create();pdf.addPage([612,792]);pdf.addPage([1008,612]);pdf.addPage([595,842]);return pdf.save()};
 const mark=(id:string,page:number,sourceImageId?:string):Mark=>({id,page,x:10,y:20,text:id,size:12,color:'#000000',cover:false,width:80,sourceImageId});
 
 describe('PDF page management',()=>{
+ it('resets overlays on only the selected page and keeps the other marks intact',()=>{
+  const first=mark('first',1),current=mark('current',2),third=mark('third',3),marks=[first,current,third];
+  expect(resetPageOverlays(marks,2)).toEqual([first,third]);
+  expect(resetPageOverlays(marks,4)).toBe(marks);
+ });
  it('adds a blank page after the current page at matching dimensions and shifts overlays',async()=>{
   const result=await editPdfPage(await sourcePdf(),[mark('one',1),mark('three',3,'3:img:0')],2,'add'),pdf=await PDFDocument.load(result.bytes);
   expect(pdf.getPageCount()).toBe(4);expect(pdf.getPage(2).getSize()).toEqual({width:1008,height:612});expect(result.page).toBe(3);

@@ -6,6 +6,9 @@ export type PagePaper='letter'|'legal'|'a4'|'a3'|'a5'|'tabloid'|'custom';
 export type PageOrientation='auto'|'portrait'|'landscape';
 const PAGE_PAPER_POINTS:Record<Exclude<PagePaper,'custom'>,[number,number]>={letter:[612,792],legal:[612,1008],a4:[595.28,841.89],a3:[841.89,1190.55],a5:[419.53,595.28],tabloid:[792,1224]};
 
+/** Clear editable overlays on one page while leaving every other page untouched. */
+export function resetPageOverlays(marks:Mark[],page:number):Mark[]{const remaining=marks.filter(mark=>mark.page!==page);return remaining.length===marks.length?marks:remaining}
+
 export function pageTargetSize(sourceWidth:number,sourceHeight:number,paper:PagePaper,orientation:PageOrientation,customSize:[number,number]=[612,792]):[number,number]{
  const [portraitWidth,portraitHeight]=paper==='custom'?[clamp(customSize[0],72,14400),clamp(customSize[1],72,14400)]:PAGE_PAPER_POINTS[paper],landscape=orientation==='auto'?sourceWidth>sourceHeight:orientation==='landscape';
  return landscape?[portraitHeight,portraitWidth]:[portraitWidth,portraitHeight];
