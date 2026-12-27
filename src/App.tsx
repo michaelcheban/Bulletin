@@ -24,7 +24,7 @@ import {acceptFileDrop,hasFileDrop} from './fileDrop';
 import {readSettings,resolveTheme,type Settings as AppSettings} from './preferences';
 import {filterLibraryDocuments,type LibraryScope} from './library';
 import {withLoadedPdf} from './pdfTasks';
-import {editPdfPage,resizePdfPage,resetPageOverlays,type PageAction,type PageOrientation,type PagePaper} from './pageManagement';
+import {editPdfPage,resizePdfPage,resetPageOverlays,resetSelectedOverlays,type PageAction,type PageOrientation,type PagePaper} from './pageManagement';
 import {groupLayers,layerSelection,ungroupLayers} from './layerManagement';
 import ContinuousPages from './ContinuousPages';
 const loadPdfjs=async()=>{const p=await import('pdfjs-dist');p.GlobalWorkerOptions.workerSrc=new URL('pdfjs-dist/build/pdf.worker.min.mjs',import.meta.url).toString();return p};
@@ -201,9 +201,9 @@ export default function App(){
      <button className={`button ${showOriginal?'primary':'subtle'}`} aria-pressed={showOriginal} onClick={()=>setShowOriginal(v=>!v)}>{showOriginal?'Show edited':'Show original'}</button>
      <button className="button subtle" aria-label="Undo" onClick={undo} disabled={!historyPast.length} title="Undo"><Undo2 size={15}/></button>
      <button className="button subtle" aria-label="Redo" onClick={redo} disabled={!historyFuture.length} title="Redo"><Redo2 size={15}/></button>
-     <button className="button subtle" aria-label="Reset all changes" onClick={()=>{changeMarks([]);selectOnly(null)}} disabled={!marks.length}><RotateCcw size={15}/> Reset changes</button>
+     <button className="button subtle" aria-label="Reset all document overlays" title="Clear editable overlays across the document" onClick={()=>{changeMarks([]);selectOnly(null)}} disabled={!marks.length}><RotateCcw size={15}/> Reset changes</button>
      <button className="button subtle" aria-label="Reset current page overlays" title="Remove editable overlays from this page; undo restores them" onClick={()=>{changeMarks(resetPageOverlays(marks,page));selectOnly(null);setNotice(`Editable overlays on page ${page} reset. Undo restores them.`)}} disabled={!marks.some(mark=>mark.page===page)}><RotateCcw size={15}/> Reset page overlays</button>
-     <button className="button subtle" aria-label="Remove selected overlays" onClick={()=>{changeMarks(marks.filter(m=>!selectedIds.includes(m.id)||m.locked));selectOnly(null)}} disabled={!selected}><Trash2 size={15}/> Remove</button>
+     <button className="button subtle" aria-label={selectedIds.length>1?'Reset selected elements':'Reset selected element'} title="Remove selected editable overlays and reveal original PDF content where they covered it; undo restores them" onClick={()=>{changeMarks(resetSelectedOverlays(marks,selectedIds));selectOnly(null);setNotice('Selected editable elements reset. Undo restores them.')}} disabled={!selectedIds.some(id=>marks.some(mark=>mark.id===id&&!mark.locked))}><RotateCcw size={15}/> Reset selected</button>
      <button className="button primary" onClick={exportPdf}><Download size={15}/> Export PDF</button>
     </div>
    </div>

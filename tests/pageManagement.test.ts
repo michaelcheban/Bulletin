@@ -1,6 +1,6 @@
 import {describe,expect,it} from 'vitest';
 import {degrees,PDFDocument} from 'pdf-lib';
-import {editPdfPage,pageTargetSize,resetPageOverlays,resizePdfPage} from '../src/pageManagement';
+import {editPdfPage,pageTargetSize,resetPageOverlays,resetSelectedOverlays,resizePdfPage} from '../src/pageManagement';
 import type {Mark} from '../src/nativeFormat';
 
 const sourcePdf=async()=>{const pdf=await PDFDocument.create();pdf.addPage([612,792]);pdf.addPage([1008,612]);pdf.addPage([595,842]);return pdf.save()};
@@ -11,6 +11,11 @@ describe('PDF page management',()=>{
   const first=mark('first',1),current=mark('current',2),third=mark('third',3),marks=[first,current,third];
   expect(resetPageOverlays(marks,2)).toEqual([first,third]);
   expect(resetPageOverlays(marks,4)).toBe(marks);
+ });
+ it('resets selected editable elements, preserves locked elements and unrelated marks',()=>{
+  const selected=mark('selected',1),locked={...mark('locked',1),locked:true},other=mark('other',2),marks=[selected,locked,other];
+  expect(resetSelectedOverlays(marks,['selected','locked'])).toEqual([locked,other]);
+  expect(resetSelectedOverlays(marks,['missing'])).toBe(marks);
  });
  it('adds a blank page after the current page at matching dimensions and shifts overlays',async()=>{
   const result=await editPdfPage(await sourcePdf(),[mark('one',1),mark('three',3,'3:img:0')],2,'add'),pdf=await PDFDocument.load(result.bytes);

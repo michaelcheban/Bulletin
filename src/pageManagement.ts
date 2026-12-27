@@ -8,6 +8,8 @@ const PAGE_PAPER_POINTS:Record<Exclude<PagePaper,'custom'>,[number,number]>={let
 
 /** Clear editable overlays on one page while leaving every other page untouched. */
 export function resetPageOverlays(marks:Mark[],page:number):Mark[]{const remaining=marks.filter(mark=>mark.page!==page);return remaining.length===marks.length?marks:remaining}
+/** Reset selected editable elements, revealing original PDF content when a replacement overlay covered it. */
+export function resetSelectedOverlays(marks:Mark[],selectedIds:string[]):Mark[]{const selected=new Set(selectedIds),remaining=marks.filter(mark=>!selected.has(mark.id)||mark.locked);return remaining.length===marks.length?marks:remaining}
 
 export function pageTargetSize(sourceWidth:number,sourceHeight:number,paper:PagePaper,orientation:PageOrientation,customSize:[number,number]=[612,792]):[number,number]{
  const [portraitWidth,portraitHeight]=paper==='custom'?[clamp(customSize[0],72,14400),clamp(customSize[1],72,14400)]:PAGE_PAPER_POINTS[paper],landscape=orientation==='auto'?sourceWidth>sourceHeight:orientation==='landscape';
