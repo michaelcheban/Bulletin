@@ -41,7 +41,7 @@ Browser-local release is deployed to https://rbc-bulletinprinting.pages.dev and 
 - D1 migration, Wrangler bindings, Git ignore rules, MIT license, documentation, and booklet/range/byte-copy unit tests.
 - Reference inspection: 3 pages, 1008 × 612 pt; first 2 are spreads, page 3 has no extractable text; EB Garamond regular/bold/italic/bold-italic embedded; 16 image placements and 16 corresponding soft masks.
 
-- Text overlays now support left, center, right, and justified alignment; underline; line spacing; and character spacing in native packages, preview, overflow estimates, and PDF export. Layout helpers and export operators are covered by unit tests; production browser verification is pending.
+- Text overlays now support left, center, right, and justified alignment; underline; line spacing; and character spacing in native packages, preview, overflow estimates, and PDF export. Production editor smoke check applied center alignment, underline, 36-point line spacing, and 1-point character spacing to synthetic text, exported a one-page PDF, and verified its page dimensions and extracted text. The temporary document and exported file were removed.
 
 ## Still required for complete goal
 
@@ -90,3 +90,5 @@ Browser-local release is deployed to https://rbc-bulletinprinting.pages.dev and 
 - Browser check: editor supports undo and redo, and a dragged text block changes its stored page coordinates.
 - Automated checks cover image overlay package validation and PNG PDF embedding, source bold/italic inference, text-run grouping across gaps/styles/baselines, and local version snapshot isolation, retention, and restoration.
 - `npm audit`: 0 vulnerabilities.
+
+- Release verification for `8e55ac7`: GitHub CI passed (197 tests, production build, and dependency audit). The stable Pages URL returned HTTP 200 and served `assets/index-BEDFBbzx.js`; `/api/documents` returned the static Pages 404. The live mobile Home at 390 × 844 showed the collapsed navigation and workspace actions, with a 390 px document width and no horizontal overflow; the browser library remained empty after the synthetic editor/export check. Physical printing, comprehensive accessibility, and quantitative long-run memory growth remain pending.
