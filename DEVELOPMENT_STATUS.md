@@ -24,9 +24,9 @@ Functional local-first initial release, with a production build and focused auto
 - Verify encrypted and malformed PDFs through actual sample files; confirm rapid page/zoom changes do not let stale renders overwrite the canvas in a longer document stress run.
 - Add or improve editor support for modifying original text/image/vector objects. Current editor adds text overlays; it is not the required full object conversion/editor.
 - Improve source text grouping and verify style inference against a wider range of PDFs; broaden font coverage beyond the bundled Latin EB Garamond. Drag movement, resize, original comparison toggle, and bounded undo/redo are implemented; automated tests cover their behavior.
-- Browser-local overlay version snapshots and PDF/overlay template copies are implemented. Template creation/use passed a browser smoke check. Verify saved overlay snapshot recovery across a full reload.
+- Browser-local overlay version snapshots and PDF/overlay template copies are implemented. Template creation/use passed a browser smoke check. Saved overlay snapshot recovery survived a full browser reload and restored the earlier overlay state.
 - Cloudflare Pages project and D1 database/migration are created. R2 is waiting on Cloudflare checkout, which requires accepting terms and authorizing a payment method for recurring charges after free limits; nothing was submitted. Cloudflare Access is not configured, the site is not deployed, and the UI does not yet call the cloud API.
-- The public `Bulletin` repository has MIT licensing, installation/self-hosting guidance, dependency notices, privacy-checked Git history, and GitHub Actions checks. Verify the latest workflow after pushing the current changes.
+- The public `Bulletin` repository has MIT licensing, installation/self-hosting guidance, dependency notices, privacy-checked Git history, and GitHub Actions checks. CI passed through `ecae534`.
 - Browser-based repeated-open memory test, responsive/accessibility review, and physical printer verification remain pending.
 
 ## Known limitations and risks
@@ -40,7 +40,7 @@ Functional local-first initial release, with a production build and focused auto
 
 ## Recent verification
 
-- `npm test`: 57 tests passed with a two-worker cap; browser check saved, edited, and restored a test overlay version, then removed the synthetic test PDF. Template creation and independent copy opening passed a browser smoke check; both synthetic records were removed.
+- `npm test`: 57 tests passed with a two-worker cap; browser check saved, edited, reloaded, and restored a test overlay version, then removed the synthetic test PDF. Template creation and independent copy opening passed a browser smoke check; both synthetic records were removed.
 - `npm run build`: passed after dynamic PDF engine splitting. PDF.js/pdf-lib are deferred from the app-shell bundle.
 - Browser check: imported the reference, verified page metadata and search, selected a source date run, applied a covered replacement, exported an edited PDF, and generated booklet output.
 - Browser check: editor supports undo and redo, and a dragged text block changes its stored page coordinates.
