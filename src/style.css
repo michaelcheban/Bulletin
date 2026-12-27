@@ -56,3 +56,4 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .save-state{display:inline-block;margin-left:8px;font-size:9px;font-weight:600}.save-state.saved{color:#438159}.save-state.unsaved,.save-state.failed{color:#a44734}.save-state.saving{color:#9a7021}
 .shape-ellipse{border-radius:50%}
 .print-export-actions{flex-wrap:wrap}
+.doc-rename{display:grid;gap:5px;width:100%}.doc-rename input{min-width:0;width:100%;border:1px solid #e1e4df;border-radius:4px;padding:6px;font-size:10px}.doc-rename div{display:flex;gap:5px;flex-wrap:wrap}.doc-rename button{border:0;background:#edf3ef;color:#286249;border-radius:4px;padding:5px 7px;font-size:9px}

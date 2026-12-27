@@ -10,7 +10,7 @@ Browser-local release is deployed to https://rbc-bulletinprinting.pages.dev and 
 
 ## Implemented
 
-- Library cards now include Rename and Duplicate. Renames sanitize path/control characters, preserve a `.pdf` extension, and update modification time. Duplicates receive fresh IDs/timestamps, independently cloned overlays, no saved version history, and do not remain templates. Helper tests cover validation and isolation; production browser verification is pending.
+- Library cards now include an inline filename editor with Save/Cancel and a Duplicate action. Renames sanitize path/control characters, preserve a `.pdf` extension, and update modification time. Duplicates receive fresh IDs/timestamps, independently cloned overlays, no saved version history, and do not remain templates. Helper tests cover validation and isolation; production browser verification is pending.
 
 - Print Center now separates **Download print-ready PDF** from **Save to library**. The latter stores a fresh local document with the generated PDF bytes and no overlays; the original document remains unchanged. Commit `644bd80` passed GitHub CI with 244 tests, the memory probe, build, and dependency audit, then deployed to Pages. On an isolated release hostname, the saved print PDF appeared as a separate Library record and survived reload; the stable origin's browser storage was untouched. At 390 × 844 both export actions fit in the scrolling Print Center, and the default desktop viewport showed both actions.
 
