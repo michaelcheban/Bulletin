@@ -3,7 +3,8 @@ import {PDFDocument} from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import {getDocument} from 'pdfjs-dist/legacy/build/pdf.mjs';
 
-const cycles=40,pagesPerCycle=12;
+const cycles=Number(process.env.BULLETIN_MEMORY_CYCLES??40),pagesPerCycle=12;
+if(!Number.isInteger(cycles)||cycles<10)throw new Error('BULLETIN_MEMORY_CYCLES must be an integer of at least 10.');
 if(typeof globalThis.gc!=='function')throw new Error('Run this probe with Node --expose-gc.');
 
 const source=await PDFDocument.create();
@@ -25,10 +26,13 @@ for(let cycle=0;cycle<cycles;cycle++){
    }finally{page.cleanup()}
   }
  }finally{await task.destroy()}
+ await new Promise(resolve=>setImmediate(resolve));
  globalThis.gc();
- if(cycle>=5)samples.push(process.memoryUsage().heapUsed/1024/1024);
+if(cycle>=5)samples.push(process.memoryUsage().heapUsed/1024/1024);
 }
 
 const mean=values=>values.reduce((sum,value)=>sum+value,0)/values.length;
 const firstFive=samples.slice(0,5),lastFive=samples.slice(-5);
-console.log(JSON.stringify({cycles,pagesPerCycle,heapAfterGcMiB:{firstFiveMean:+mean(firstFive).toFixed(2),lastFiveMean:+mean(lastFive).toFixed(2),minimum:+Math.min(...samples).toFixed(2),maximum:+Math.max(...samples).toFixed(2)},deltaMiB:+(mean(lastFive)-mean(firstFive)).toFixed(2)}));
+const sampleMean=mean(samples),cycleMean=(samples.length-1)/2;
+const slope=samples.reduce((sum,value,index)=>sum+(index-cycleMean)*(value-sampleMean),0)/samples.reduce((sum,_,index)=>sum+(index-cycleMean)**2,0);
+console.log(JSON.stringify({cycles,pagesPerCycle,postWarmupSamples:samples.length,heapAfterGcMiB:{firstFiveMean:+mean(firstFive).toFixed(2),lastFiveMean:+mean(lastFive).toFixed(2),minimum:+Math.min(...samples).toFixed(2),maximum:+Math.max(...samples).toFixed(2),linearTrendMiBPerCycle:+slope.toFixed(4)},deltaMiB:+(mean(lastFive)-mean(firstFive)).toFixed(2)}));
