@@ -10,7 +10,7 @@ Browser-local release is deployed to https://rbc-bulletinprinting.pages.dev and 
 
 ## Implemented
 
-- Print Center now separates **Download print-ready PDF** from **Save to library**. The latter stores a fresh local document with the generated PDF bytes and no overlays; the original document remains unchanged. `tests/library.test.ts` covers the independent record shape. Production persistence and desktop/mobile layout verification are pending this release.
+- Print Center now separates **Download print-ready PDF** from **Save to library**. The latter stores a fresh local document with the generated PDF bytes and no overlays; the original document remains unchanged. Commit `644bd80` passed GitHub CI with 244 tests, the memory probe, build, and dependency audit, then deployed to Pages. On an isolated release hostname, the saved print PDF appeared as a separate Library record and survived reload; the stable origin's browser storage was untouched. At 390 × 844 both export actions fit in the scrolling Print Center, and the default desktop viewport showed both actions.
 
 - Fixed text-overflow measurements now use the selected overlay font family, weight, and italic style instead of measuring every overlay as EB Garamond. Unit tests cover custom and default font descriptors.
 
