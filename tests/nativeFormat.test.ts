@@ -8,4 +8,5 @@ describe('native Bulletin package',()=>{
  it('rejects malformed base64',()=>{const raw=JSON.stringify({format:'bulletin',version:1,name:'x',bytes:'not!base64',marks:[]});expect(()=>parseBulletin(raw)).toThrow()});
  it('checks package size boundaries without allocating a huge test string',()=>{expect(packageSizeAllowed(MAX_PACKAGE_CHARS)).toBe(true);expect(packageSizeAllowed(MAX_PACKAGE_CHARS+1)).toBe(false);expect(packageSizeAllowed(-1)).toBe(false)});
  it('rejects out-of-range overlay dimensions',()=>{const raw=JSON.stringify({format:'bulletin',version:1,name:'x',bytes:'YWJj',marks:[{...document.marks[0],size:501}]});expect(()=>parseBulletin(raw)).toThrow()});
+ it('rejects invalid text style flags',()=>{const raw=JSON.stringify({format:'bulletin',version:1,name:'x',bytes:'YWJj',marks:[{...document.marks[0],bold:'yes'}]});expect(()=>parseBulletin(raw)).toThrow()});
 });

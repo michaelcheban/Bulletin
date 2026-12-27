@@ -1,0 +1,37 @@
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import fontkit from '@pdf-lib/fontkit';
+import {PDFDocument} from 'pdf-lib';
+import {describe,expect,it} from 'vitest';
+import {exportEditedPdf} from '../src/editedPdf';
+import type {Mark} from '../src/nativeFormat';
+
+const fileByStyle=(style:{bold?:boolean;italic?:boolean})=>style.bold&&style.italic?'eb-garamond-latin-700-italic.woff2':style.bold?'eb-garamond-latin-700-normal.woff2':style.italic?'eb-garamond-latin-400-italic.woff2':'eb-garamond-latin-400-normal.woff2';
+const loadFont=async(style:{bold?:boolean;italic?:boolean})=>new Uint8Array(readFileSync(resolve(process.cwd(),'node_modules/@fontsource/eb-garamond/files',fileByStyle(style))));
+const baseMark=(id:string,overrides:Partial<Mark>={}):Mark=>({id,page:1,x:40,y:50,text:'Sunday worship — 12/20',size:18,color:'#221100',cover:false,width:360,...overrides});
+
+describe('edited PDF output',()=>{
+ it('embeds all four EB Garamond styles and preserves the source page',async()=>{
+  const source=await PDFDocument.create();source.addPage([1008,612]);const original=await source.save();
+  const marks=[baseMark('regular'),baseMark('bold',{bold:true}),baseMark('italic',{italic:true}),baseMark('bold-italic',{bold:true,italic:true})];
+  const result=await exportEditedPdf(original,marks,loadFont);
+  expect(result.usedFallback).toBe(false);
+  expect((await PDFDocument.load(result.bytes)).getPageCount()).toBe(1);
+  expect(result.bytes.byteLength).toBeGreaterThan(80000);
+ });
+ it('uses Helvetica only when an EB Garamond glyph is missing but WinAnsi supports it',async()=>{
+  const source=await PDFDocument.create();source.addPage([612,792]);
+  const result=await exportEditedPdf(await source.save(),[baseMark('cover',{text:'Bulletin Š',cover:true})],loadFont);
+  expect(result.usedFallback).toBe(true);
+  expect((await PDFDocument.load(result.bytes)).getPageCount()).toBe(1);
+ });
+ it('rejects unsupported glyphs with a recoverable export error',async()=>{
+  const source=await PDFDocument.create();source.addPage([612,792]);
+  await expect(exportEditedPdf(await source.save(),[baseMark('emoji',{text:'Bulletin 😀'})],loadFont)).rejects.toThrow(/Unsupported overlay characters/);
+ });
+ it('detects the bundled font character coverage',async()=>{
+  const face=fontkit.create(await loadFont({}));
+  expect(face.hasGlyphForCodePoint('—'.codePointAt(0)!)).toBe(true);
+  expect(face.hasGlyphForCodePoint('😀'.codePointAt(0)!)).toBe(false);
+ });
+});

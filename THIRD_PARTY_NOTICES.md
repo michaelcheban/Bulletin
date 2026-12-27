@@ -2,6 +2,6 @@
 
 Bulletin uses open-source packages including React, TypeScript, Vite, Tailwind CSS, PDF.js, pdf-lib, lucide-react, Vitest, Wrangler, and jose. Their respective package distributions contain license files; consult those files for the exact terms of the installed versions. This project does not redistribute the church's reference PDF, DOCX, fonts, or images.
 
-`fake-indexeddb` is used only in tests and is distributed under Apache License 2.0. No EB Garamond font file is bundled; the reference PDF keeps its own embedded font program.
+`@fontsource/eb-garamond` supplies the Latin regular, bold, italic, and bold italic overlays under SIL Open Font License 1.1. The complete font license and attribution are in [LICENSES/EB-Garamond-OFL-1.1.txt](LICENSES/EB-Garamond-OFL-1.1.txt). `@pdf-lib/fontkit` declares the MIT license in its package metadata and embeds those OpenType fonts in edited PDF exports; its published package has no separate license file, and its metadata identifies Andrew Dillon as author and Devon Govett as contributor. `fake-indexeddb` is test-only and is distributed under Apache License 2.0. No church font files or reference assets are bundled.
 
-No church font file is bundled. PDF.js displays embedded fonts in source documents; pdf-lib currently exports overlay text using its standard Helvetica font. Custom EB Garamond overlay embedding is not implemented.
+PDF.js continues to display fonts embedded in the source document. Edited overlay text embeds the selected EB Garamond Latin variant; characters absent from that variant fall back to Helvetica when supported, with a visible export notice.

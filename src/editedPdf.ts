@@ -1,0 +1,28 @@
+import fontkit from '@pdf-lib/fontkit';
+import {PDFDocument,rgb,StandardFonts} from 'pdf-lib';
+import type {Mark} from './nativeFormat';
+import {loadOverlayFont,type OverlayFontStyle} from './overlayFonts';
+
+const hexRgb=(hex:string):[number,number,number]=>{const value=hex.replace('#','');return [0,2,4].map(index=>parseInt(value.slice(index,index+2),16)/255) as [number,number,number]};
+export type FontLoader=(style:OverlayFontStyle)=>Promise<Uint8Array>;
+
+export async function exportEditedPdf(sourceBytes:Uint8Array,marks:Mark[],fontLoader:FontLoader=loadOverlayFont):Promise<{bytes:Uint8Array;usedFallback:boolean}> {
+  const document=await PDFDocument.load(sourceBytes);
+  document.registerFontkit(fontkit);
+  const fonts=new Map<string,{font:Awaited<ReturnType<typeof document.embedFont>>;face:ReturnType<typeof fontkit.create>}>();
+  const fallback=await document.embedFont(StandardFonts.Helvetica);
+  let usedFallback=false;
+  for(const mark of marks){
+    if(mark.page<1||mark.page>document.getPageCount())continue;
+    const page=document.getPage(mark.page-1),height=page.getHeight();
+    if(mark.cover)page.drawRectangle({x:mark.x-3,y:height-mark.y-mark.size-3,width:mark.width,height:mark.size+8,color:rgb(1,1,1)});
+    const key=(mark.bold?'b':'')+(mark.italic?'i':'');
+    let entry=fonts.get(key);
+    if(!entry){const data=await fontLoader({bold:mark.bold,italic:mark.italic});entry={font:await document.embedFont(data,{subset:false}),face:fontkit.create(data)};fonts.set(key,entry)}
+    const supported=[...mark.text].every(char=>entry!.face.hasGlyphForCodePoint(char.codePointAt(0)!));
+    let selectedFont=entry.font;
+    if(!supported){try{fallback.encodeText(mark.text);selectedFont=fallback;usedFallback=true}catch{throw new Error('Unsupported overlay characters are missing from EB Garamond and Helvetica')}}
+    page.drawText(mark.text,{x:mark.x,y:height-mark.y-mark.size,size:mark.size,font:selectedFont,color:rgb(...hexRgb(mark.color)),maxWidth:mark.width,lineHeight:mark.size*1.25});
+  }
+  return{bytes:await document.save(),usedFallback};
+}

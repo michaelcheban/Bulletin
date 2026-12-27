@@ -10,4 +10,5 @@ describe('PDF export error guidance',()=>{
   expect(notice).not.toContain('Malformed source document');
  });
  it('gives a safe fallback for unknown errors',()=>expect(exportErrorNotice(new Error('internal detail'))).toMatch(/original is unchanged/));
+ it('tells the user to revise unsupported overlay characters',()=>expect(exportErrorNotice(new Error('Unsupported overlay characters'))).toMatch(/not available in the embedded fonts/));
 });
