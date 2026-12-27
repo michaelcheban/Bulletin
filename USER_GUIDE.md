@@ -34,7 +34,7 @@ Use **Save as template** on a library card to keep its PDF and current overlays 
 
 ## Find a saved document
 
-Open **Library** and search by the document filename. Choose **Templates** to show only documents marked as reusable templates; choose **All documents** to return to the full local list. If no rows match, clear the search and filter from the empty state.
+Open **Library** and search by the document filename. Choose **Templates** to show only documents marked as reusable templates; choose **All documents** to return to the full local list. Use **Library sort** to order by name, creation date, or modification date. If no rows match, clear the search and filter from the empty state.
 
 ## Keyboard shortcuts
 

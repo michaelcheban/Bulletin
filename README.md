@@ -11,7 +11,7 @@
 - Persist default print layout, standard paper size, page orientation, page scaling, pages-per-sheet count, booklet binding/sides, copies, collation, duplex, and color reminders in Settings. The church bulletin preset prepares already-arranged landscape spreads and shows matching printer-dialog reminders.
 - Save up to ten local overlay recovery versions per document and restore a saved state from the editor.
 - Mark a local PDF and its current overlays as a reusable template, then create an independent copy for the next bulletin.
-- Search the local library by filename and filter it to saved templates.
+- Search the local library by filename, filter saved templates, and sort by name, creation date, or modification date.
 - Download an untouched PDF directly from the original stored bytes when there are no edits.
 - Save and restore a `.bulletin` package containing the source PDF and overlay data.
 - Prepare standard or already-arranged spreads, 2/4/6/9/16-up layouts, and left/right saddle-stitch booklets. Standard output supports US Letter, US Legal, A3, A4, A5, Tabloid, and custom paper sizes. Select all/current/odd/even pages or ranges, reverse page order, and configure margins, spacing, borders, grid order, and booklet sides.
