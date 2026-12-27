@@ -18,10 +18,14 @@ The browser stores each source PDF as base64 and overlay metadata in IndexedDB, 
 
 Pages Function `functions/api/documents/[[path]].ts` verifies `cf-access-jwt-assertion` against the configured Access team JWKS, issuer, and audience. Every object operation is scoped to the JWT subject. D1 stores owner, name, object key, size, and timestamps. R2 stores private PDF bodies. There is no public bucket or unauthenticated API route for private documents.
 
+## Print composition
+
+`src/printDocument.ts` separates page selection from imposition. It copies pages unchanged for Standard and Already arranged spread output; n-up grids support 2, 4, 6, 9, and 16 pages with horizontal or vertical order, margins, spacing, and optional borders. Booklets pad the selected sequence to multiples of four and support left/right bindings and front/back sheet selection. Browser-only printer controls remain outside the generated PDF.
+
 ## Resource handling
 
 Only one main page is rasterized at the selected zoom. A page render is cancelled when a newer render replaces it. Thumbnail canvases are small and their task is cancelled on unmount. Print jobs run sequentially. PDF.js worker is used for parsing/rendering.
 
 ## Current limits
 
-The editor does not yet reconstruct selectable source text, images, and vector shapes as native editable layers. Text overlays support fixed-position additions and optional white cover rectangles. Native format is a JSON package rather than a compressed archive. Versions and autosave recovery are represented by local saved state only; a historical version browser is not implemented. Cloud D1/R2 are configured as an optional protected file API, not used by the current UI.
+The editor does not yet reconstruct selectable source text, images, and vector shapes as native editable layers. Text overlays support fixed-position additions and optional white cover rectangles. Native format is a JSON package rather than a compressed archive. Up to ten manually saved overlay snapshots are stored with each local document and can be restored; they do not preserve independent PDF byte versions. Cloud D1/R2 functions remain source-only and are not deployed or used by the current UI.

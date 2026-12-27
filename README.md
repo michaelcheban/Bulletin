@@ -11,7 +11,7 @@
 - Mark a local PDF and its current overlays as a reusable template, then create an independent copy for the next bulletin.
 - Download an untouched PDF directly from the original stored bytes when there are no edits.
 - Save and restore a `.bulletin` package containing the source PDF and overlay data.
-- Prepare standard, already-arranged spread, 2/4-up, or saddle-stitch booklet PDFs; choose page ranges and skip pages without extractable text.
+- Prepare standard or already-arranged spreads, 2/4/6/9/16-up layouts, and left/right saddle-stitch booklets. Select all/current/odd/even pages or ranges, reverse page order, and configure margins, spacing, borders, grid order, and booklet sides.
 - Use desktop keyboard shortcuts for navigation, saving, editing, and search; the full list is in Settings and the User Guide.
 - Cloudflare Pages hosting for the browser-local app. A protected file API exists in source but is not deployed; R2 and Access are not configured.
 
