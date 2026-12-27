@@ -17,7 +17,7 @@ export const onRequest: PagesFunction<Env> = async ({request,env,params})=>{
   if(!id||id.includes('..')||id.includes('\\'))return json({error:'Not found'},404);
   const row=await env.DB.prepare('SELECT id,name,object_key,size_bytes FROM documents WHERE id=? AND owner=?').bind(id,owner).first<{id:string;name:string;object_key:string;size_bytes:number}>();if(!row)return json({error:'Not found'},404);
   if(request.method==='GET'){const obj=await env.DOCUMENTS.get(row.object_key);if(!obj)return json({error:'File not found'},404);return new Response(obj.body,{headers:{'content-type':'application/pdf','content-length':String(obj.size),'content-disposition':`attachment; filename="${safeName(row.name)}"`,'cache-control':'private, no-store','x-content-type-options':'nosniff'}})}
-  if(request.method==='DELETE'){await env.DOCUMENTS.delete(row.object_key);await env.DB.prepare('DELETE FROM documents WHERE id=? AND owner=?').bind(id,owner).run();return new Response(null,{status:204,headers:{'cache-control':'no-store'}})}
+  if(request.method==='DELETE'){await env.DB.prepare('DELETE FROM documents WHERE id=? AND owner=?').bind(id,owner).run();try{await env.DOCUMENTS.delete(row.object_key)}catch(error){console.error('Private object cleanup deferred after metadata deletion',error)}return new Response(null,{status:204,headers:{'cache-control':'no-store'}})}
   return json({error:'Method not allowed'},405);
  }catch(error){console.error('Document API storage operation failed',error);return json({error:'Storage request failed'},500)}
 };

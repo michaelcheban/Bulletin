@@ -2,7 +2,7 @@
 
 ## Cloudflare Pages
 
-Target: project `rbc-bulletinprinting`, default `pages.dev` hostname. `wrangler.toml` declares the static output, D1 and R2 bindings, and migration directory. Set the D1 database ID after creating the free-tier database. Create the named R2 bucket privately.
+Target: project `rbc-bulletinprinting`, default `pages.dev` hostname. `wrangler.toml` declares the static output, D1 and R2 bindings, and migration directory. The committed D1 ID is for the Datorg Studios account; replace it when self-hosting. Create the named R2 bucket privately.
 
 Before production use, create a Cloudflare Access self-hosted application for the Pages hostname and allow only the owner's identity. Add the Access team domain and application audience tag as Pages variables `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`. The API denies requests when either is missing and verifies signed JWTs against Cloudflare's published JWKS. Never enable cloud file use until Access protects the hostname and the binding/audience values have been verified.
 
@@ -10,7 +10,7 @@ Before production use, create a Cloudflare Access self-hosted application for th
 npm ci
 npx wrangler login
 npx wrangler d1 create bulletin
-# Set database_id in wrangler.toml to the returned value.
+# Replace database_id in wrangler.toml with the returned value.
 npx wrangler r2 bucket create rbc-bulletinprinting-private
 npx wrangler d1 migrations apply bulletin --remote
 npm run deploy

@@ -43,7 +43,7 @@ Vitest runs focused unit tests. Keep browser-based PDF checks sequential to limi
 The Pages project name defaults to `rbc-bulletinprinting`. It can use the free `pages.dev` address; no custom domain is required. Deploying requires an authenticated Cloudflare account with Pages, D1, and R2 enabled. Do not enable billing or paid features for this project.
 
 1. Create a private R2 bucket named `rbc-bulletinprinting-private`.
-2. Create a D1 database named `bulletin`. Put the returned database ID in `wrangler.toml` in place of `SET_AFTER_D1_CREATION`.
+2. Create a D1 database named `bulletin`. Replace the committed owner-account `database_id` in `wrangler.toml` with the ID returned for your account.
 3. Apply the schema: `npx wrangler d1 migrations apply bulletin --remote`.
 4. Create a Cloudflare Access application covering the Pages hostname. Restrict it to the owner's identity. Set the application audience tag and team domain as `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN` in Pages production variables. Access must be active and checked before private cloud storage is enabled.
 5. Confirm the Pages D1 binding `DB` and R2 binding `DOCUMENTS` match `wrangler.toml`. Keep the R2 bucket private; do not create public object URLs or permissive CORS rules.
