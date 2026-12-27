@@ -40,7 +40,7 @@ The static deployment does not publish Pages Functions and returns 404 for `/api
 
 - Local PDFs are not sent to the server by this release. Browser storage is profile-local, finite, and not encrypted by Bulletin.
 - Cloud storage routes are absent from production, so there is no public document upload or retrieval API.
-- Cloud API source validates Access assertions, applies size and input checks, uses parameterized D1 queries, and associates objects with the authenticated subject.
+- Cloud API source validates Access assertions, checks declared and streamed upload size against the 200 MB ceiling, uses parameterized D1 queries, and associates objects with the authenticated subject. Stream-size unit tests run locally; end-to-end Cloudflare integration remains pending.
 - The app does not execute PDF JavaScript or automatically open embedded attachments.
 - Production static headers include a restrictive content security policy, frame restrictions, MIME sniffing protection, and disabled camera, microphone, and geolocation permissions.
 
