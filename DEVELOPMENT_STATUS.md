@@ -21,7 +21,7 @@ Browser-local release is deployed to https://rbc-bulletinprinting.pages.dev and 
 - `.bulletin` JSON package export/import. Browser-local documents now use IndexedDB with migration from the earlier localStorage library and a quota-limited fallback. Up to ten manual overlay version snapshots can be saved and restored per local document. Browser check reloaded both migrated local PDFs successfully.
 - Settings now persists System, Light, or Dark appearance. System follows the device preference, including changes while Bulletin is open; dark styles apply only to Bulletin controls and workspace surfaces without altering PDF page rendering. Resolver tests cover light and dark system preferences.
 - Production Settings check selected System, reloaded to confirm the selection persisted, and observed the app resolve to the browser's current dark preference. Light was restored afterwards.
-- Active overlay autosave is debounced by 350 ms and writes only the current document record in IndexedDB. Switching documents flushes the pending record. The overlay-to-document sync runs only when overlay state changes, avoiding a stale mark snapshot being applied to a newly selected document.
+- Active overlay autosave is debounced by 350 ms and writes only the current document record in IndexedDB. The editor reports Unsaved changes, Saving, Saved locally, or Save failed against the last successful browser-storage snapshot. Switching documents flushes the pending record; autosave compares against the persisted snapshot so the in-memory document mirror cannot mask pending changes.
 - Home can create a blank single-page PDF at a saved US Letter, US Legal, or A4 landscape size; Legal landscape is the default for the church bulletin workflow. The created PDF opens in Editor and is saved locally.
 - Library supports case-insensitive filename search and an All documents/Templates filter; clearing the no-results state restores the full local list.
 - Settings persists the default Print Center layout, pages per sheet, booklet binding, and booklet-side selection; Print Center initializes from those values.
@@ -68,6 +68,9 @@ Browser-local release is deployed to https://rbc-bulletinprinting.pages.dev and 
 - Cloud API accepts known-size PDF uploads up to 200 MB; authenticated integration tests remain pending.
 
 ## Recent verification
+
+- Commit `f741d81` is pushed to `main`, its GitHub Actions CI run passed (190 tests, build, audit), and it is deployed to the existing Pages project. The stable production URL returned HTTP 200 and served the new bundle; `/api/documents` returned 404 as intended. Production layout checks at 1280 × 900 and 390 × 844 reported document widths exactly matching both viewport widths.
+- A production smoke check created a synthetic blank PDF, added an overlay, observed Unsaved changes then Saved locally, reset only the current page overlays, and used Undo to restore them. The synthetic document was deleted from browser storage and the Library was confirmed empty afterwards.
 
 - Release `e40410e` is pushed to GitHub and deployed to the existing Pages project at https://rbc-bulletinprinting.pages.dev. CI passed. Production keyboard verification confirmed Tab focuses “Skip to main content” and Enter focuses the main region. The stable production page loads at 390 px and 1280 px widths with no horizontal overflow; `/api/documents` remains unavailable on the static-only deployment.
 - A populated Print Center accessibility review found that visible labels for N-up and booklet selects/number fields were not associated with their controls. Explicit accessible names for pages per sheet, page order, binding, booklet sides, margins, and spacing are deployed and verified in the production accessibility tree.
