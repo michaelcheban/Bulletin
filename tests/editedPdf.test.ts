@@ -3,15 +3,22 @@ import {resolve} from 'node:path';
 import {inflateSync} from 'node:zlib';
 import fontkit from '@pdf-lib/fontkit';
 import {PDFDict,PDFDocument,PDFName,PDFNumber} from 'pdf-lib';
+import {getDocument} from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {describe,expect,it} from 'vitest';
+import {overlayFontSubsetsForText} from '../src/overlayFonts';
 import {exportEditedPdf} from '../src/editedPdf';
 import type {Mark} from '../src/nativeFormat';
 
 const fileByStyle=(style:{bold?:boolean;italic?:boolean})=>style.bold&&style.italic?'eb-garamond-latin-bold-italic.ttf':style.bold?'eb-garamond-latin-bold.ttf':style.italic?'eb-garamond-latin-italic.ttf':'eb-garamond-latin-regular.ttf';
 const loadFont=async(style:{bold?:boolean;italic?:boolean})=>new Uint8Array(readFileSync(resolve(process.cwd(),'src/assets/fonts',fileByStyle(style))));
+const loadExtendedFont=async(style:{bold?:boolean;italic?:boolean},text='')=>{
+ const weight=style.bold?'700':'400',variant=style.italic?'italic':'normal',subsets=overlayFontSubsetsForText(text);
+ return [await loadFont(style),...subsets.map(subset=>new Uint8Array(readFileSync(resolve(process.cwd(),`src/assets/fonts/subsets/eb-garamond-${subset}-${weight}-${variant}.ttf`))))];
+};
 const baseMark=(id:string,overrides:Partial<Mark>={}):Mark=>({id,page:1,x:40,y:50,text:'Sunday worship — 12/20',size:18,color:'#221100',cover:false,width:360,...overrides});
 const pageOpacities=(doc:PDFDocument)=>{const states=doc.getPages()[0].node.Resources()?.lookupMaybe(PDFName.of('ExtGState'),PDFDict);return(states?.keys()||[]).flatMap(key=>{const state=states?.lookupMaybe(key,PDFDict),opacity=state?.lookupMaybe(PDFName.of('ca'),PDFNumber);return opacity?[opacity.asNumber()]:[]})};
 const pageMatrices=(doc:PDFDocument)=>{const contents=doc.getPages()[0].node.Contents() as any,streams=Array.from({length:contents.size()},(_,index)=>contents.lookup(index));return streams.flatMap((stream:any)=>new TextDecoder().decode(inflateSync(stream.getContents())).split('\n').flatMap(line=>{const match=line.match(/^([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+) (?:cm|Tm)$/);return match?[[Number(match[1]),Number(match[2]),Number(match[3]),Number(match[4]),Number(match[5]),Number(match[6])]]:[]}))};
+async function extractedText(bytes:Uint8Array){const loading=getDocument({data:new Uint8Array(bytes)}),pdf=await loading.promise;try{const page=await pdf.getPage(1),content=await page.getTextContent();return content.items.flatMap(item=>'str'in item?[item.str]:[]).join('')}finally{await loading.destroy()}}
 
 describe('edited PDF output',()=>{
  it('skips hidden layers before loading fonts or drawing content',async()=>{const source=await PDFDocument.create();source.addPage([612,792]);const result=await exportEditedPdf(await source.save(),[baseMark('hidden',{text:'Hidden overlay',hidden:true})],async()=>{throw new Error('Hidden layers must not load a font')});expect((await PDFDocument.load(result.bytes)).getPageCount()).toBe(1)});
@@ -22,6 +29,15 @@ describe('edited PDF output',()=>{
   expect(result.usedFallback).toBe(false);
   expect((await PDFDocument.load(result.bytes)).getPageCount()).toBe(1);
   expect(result.bytes.byteLength).toBeGreaterThan(80000);
+ });
+ it('embeds extended Latin, Vietnamese, Cyrillic, and Greek glyph subsets as selectable text',async()=>{
+  const source=await PDFDocument.create();source.addPage([612,792]);
+  const text=['Zażółć gęślą jaźń','ắ','Привет','Ελληνικά'];
+  const marks=text.map((value,index)=>baseMark(`multilingual-${index}`,{text:value,y:50+index*28,width:520}));
+  const result=await exportEditedPdf(await source.save(),marks,loadExtendedFont);
+  expect(result.usedFallback).toBe(false);
+  const extracted=await extractedText(result.bytes);
+  for(const value of text)expect(extracted).toContain(value);
  });
  it('uses Helvetica only when an EB Garamond glyph is missing but WinAnsi supports it',async()=>{
   const source=await PDFDocument.create();source.addPage([612,792]);

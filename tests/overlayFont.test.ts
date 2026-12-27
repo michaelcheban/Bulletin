@@ -3,7 +3,7 @@ import {resolve} from 'node:path';
 import fontkit from '@pdf-lib/fontkit';
 import {PDFDocument} from 'pdf-lib';
 import {describe,expect,it} from 'vitest';
-import {overlayFontUrl} from '../src/overlayFonts';
+import {overlayFontSubsetsForText,overlayFontUrl} from '../src/overlayFonts';
 
 const files={
  regular:'eb-garamond-latin-regular.ttf',
@@ -32,5 +32,15 @@ describe('EB Garamond overlay fonts',()=>{
   const face=fontkit.create(fontBytes(files.regular));
   expect(face.hasGlyphForCodePoint('—'.codePointAt(0)!)).toBe(true);
   expect(face.hasGlyphForCodePoint('😀'.codePointAt(0)!)).toBe(false);
+ });
+ it('loads only the EB Garamond subsets required by text scripts',()=>{
+  expect(overlayFontSubsetsForText('Sunday worship')).toEqual([]);
+  expect(overlayFontSubsetsForText('Zażółć gęślą jaźń')).toContain('latin-ext');
+  expect(overlayFontSubsetsForText('ắ')).toContain('vietnamese');
+  expect(overlayFontSubsetsForText('Ελληνικά')).toContain('greek');
+  expect(overlayFontSubsetsForText('Привет')).toContain('cyrillic');
+  expect(overlayFontSubsetsForText('ӹ')).toContain('cyrillic-ext');
+  expect(overlayFontSubsetsForText('ἀ')).toContain('greek-ext');
+  expect(overlayFontSubsetsForText('↑')).toContain('extra');
  });
 });
