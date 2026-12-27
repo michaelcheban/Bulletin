@@ -1,4 +1,6 @@
 import {describe,it,expect} from 'vitest';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
 import {customFontDataAllowed,decodeCustomFont,isSupportedCustomFont,MAX_CUSTOM_FONT_BYTES,readCustomFontFile} from '../src/customFont';
 
 describe('local custom fonts',()=>{
@@ -11,6 +13,12 @@ describe('local custom fonts',()=>{
   const bytes=new Uint8Array([0,1,0,0,1,2,3,4]),file={name:'Bulletin.ttf',size:bytes.byteLength,arrayBuffer:async()=>bytes.slice().buffer};
   const font=await readCustomFontFile(file);
   expect(font.name).toBe('Bulletin.ttf');
+  expect(decodeCustomFont(font.data)).toEqual(bytes);
+ });
+ it('reads and re-encodes a real bundled TrueType font file',async()=>{
+  const bytes=new Uint8Array(readFileSync(resolve(process.cwd(),'src/assets/fonts/eb-garamond-latin-regular.ttf'))),file={name:'Licensed test font.ttf',size:bytes.byteLength,arrayBuffer:async()=>bytes.slice().buffer};
+  const font=await readCustomFontFile(file);
+  expect(customFontDataAllowed(font.data)).toBe(true);
   expect(decodeCustomFont(font.data)).toEqual(bytes);
  });
  it('rejects unsupported extensions, signatures, and oversized fonts',async()=>{
