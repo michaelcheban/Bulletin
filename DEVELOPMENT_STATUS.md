@@ -12,7 +12,7 @@ Browser-local release is deployed to https://rbc-bulletinprinting.pages.dev and 
 
 - Fixed text-overflow measurements now use the selected overlay font family, weight, and italic style instead of measuring every overlay as EB Garamond. Unit tests cover custom and default font descriptors.
 
-- Release `81e81c0` is deployed to the stable Pages URL. GitHub CI passed all 225 tests, the Node memory probe, production build, and dependency audit. The stable URL and app JS/CSS assets return HTTP 200; `/api/documents` returns 404. The production desktop page was opened and visually reviewed in the integrated browser. Earlier 390 px checks cover mobile layouts, but this release was not separately rechecked at a mobile viewport.
+- Release `81e81c0` is deployed to the stable Pages URL. GitHub CI passed all 225 tests, the Node memory probe, production build, and dependency audit. The stable URL and app JS/CSS assets return HTTP 200; `/api/documents` returns 404. The production page was checked in the integrated browser at 390 × 844 and 1280 × 900: both showed the Home heading with no horizontal overflow; the mobile view showed collapsed navigation and stacked workspace cards. The temporary viewport override was reset after verification.
 
 - An app-level accessibility regression test runs axe-core default rules and a focused accessible-name check across empty views and populated local document views. It found no axe violations in those Happy DOM states and checks the skip link and focusable main landmark. Browser and screen-reader conformance still need a complete audit.
 
