@@ -1,6 +1,6 @@
 import {PAPER_SIZES,type PaperSize} from './paperSizes';
 
-export type Theme='light'|'dark';
+export type Theme='light'|'dark'|'system';
 export type Settings={defaultZoom:number;defaultPaperSize:PaperSize;theme:Theme;autosave:boolean;deleteBlank:boolean};
 export const DEFAULT_SETTINGS:Settings={defaultZoom:60,defaultPaperSize:'legal-landscape',theme:'light',autosave:true,deleteBlank:true};
 
@@ -11,11 +11,15 @@ export function parseSettings(raw:string|null):Settings{
   return{
    defaultZoom:[60,75,100,125].includes(value.defaultZoom)?value.defaultZoom:DEFAULT_SETTINGS.defaultZoom,
    defaultPaperSize:typeof value.defaultPaperSize==='string'&&value.defaultPaperSize in PAPER_SIZES?value.defaultPaperSize as PaperSize:DEFAULT_SETTINGS.defaultPaperSize,
-   theme:value.theme==='dark'?'dark':'light',
+   theme:value.theme==='dark'||value.theme==='system'?value.theme:'light',
    autosave:typeof value.autosave==='boolean'?value.autosave:DEFAULT_SETTINGS.autosave,
    deleteBlank:typeof value.deleteBlank==='boolean'?value.deleteBlank:DEFAULT_SETTINGS.deleteBlank
   };
  }catch{return DEFAULT_SETTINGS}
+}
+
+export function resolveTheme(theme:Theme,systemPrefersDark:boolean):'light'|'dark'{
+ return theme==='system'?(systemPrefersDark?'dark':'light'):theme;
 }
 
 export function readSettings():Settings{

@@ -1,6 +1,6 @@
 ## Appearance and preferences
 
-In Settings, choose **Light** or **Dark** under Interface. The preference is saved in this browser. It changes Bulletin controls and workspace surfaces; PDF page rendering and exported document colors are unchanged. Settings also controls the default zoom, blank-page size, autosave, and textless-page filtering.
+In Settings, choose **System**, **Light**, or **Dark** under Interface. System follows the device appearance and updates when that preference changes. Your choice is saved in this browser. It changes Bulletin controls and workspace surfaces; PDF page rendering and exported document colors are unchanged. Settings also controls the default zoom, blank-page size, autosave, and textless-page filtering.
 
 ## Create a blank document
 
