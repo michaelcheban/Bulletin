@@ -17,6 +17,7 @@ Bulletin is a browser-first React and TypeScript application. The current hosted
 | --- | --- |
 | `pdfOps.ts`, `textGrouping.ts`, `sourceStyle.ts`, `pdfImages.ts` | Inspect PDF text and image operations and group supported source runs |
 | `geometry.ts`, `coverGeometry.ts`, `viewerGeometry.ts` | Fixed page coordinates, overlay movement, sizing, and source cover placement |
+| `ContinuousPages.tsx` | Optional continuous viewer with intersection-driven nearby-page rendering and canvas cleanup |
 | `history.ts`, `versions.ts`, `templates.ts` | Undo/redo, saved overlay snapshots, and template copies |
 | `nativeFormat.ts`, `documentStore.ts` | Package validation and browser-local document persistence |
 | `printDocument.ts`, `printSource.ts` | Print filtering, n-up layout, booklet imposition, and edited print sources |

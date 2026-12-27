@@ -14,6 +14,7 @@
  .searchbar{flex-wrap:wrap}.searchbar input{min-width:0;flex:1}
  .editor-layout{height:auto;min-height:0;grid-template-columns:minmax(0,1fr);overflow:visible}.editor-tools{display:flex;gap:6px;overflow-x:auto;padding:8px;border:0;border-bottom:1px solid #e5e7e3}.editor-tool{flex:none}.tool-help{display:none}.editor-stage{width:100%;min-width:0;height:60dvh;min-height:340px;justify-content:flex-start;padding:10px}.properties{border:0;border-top:1px solid #e5e7e3}
  .toolbar{align-items:flex-start;flex-direction:column}.toolbar-right{width:100%;flex-wrap:wrap;gap:6px}
+ .toolbar-left{width:100%;max-width:100%;overflow-x:auto;flex-wrap:nowrap}
  .print-grid{grid-template-columns:minmax(0,1fr)}.print-options{padding:12px}.layout-options{grid-template-columns:repeat(2,minmax(0,1fr))}.field-group{min-width:0}
  .toast{left:10px;right:10px;bottom:10px;max-width:none}
 }
@@ -48,3 +49,4 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .app[data-theme="dark"] .paper-thumb,.app[data-theme="dark"] .preview-paper{background:#f7f8f6}.app[data-theme="dark"] .source-cover{background:#fff}.app[data-theme="dark"] button:focus-visible,.app[data-theme="dark"] input:focus-visible,.app[data-theme="dark"] select:focus-visible,.app[data-theme="dark"] textarea:focus-visible{outline-color:#7de0a1}
 .app[data-theme="dark"] .overflow-warning{background:#3c2c1b;color:#ffe0b6;border-color:#e89a48}
 .crumb{color:#686d66}.page-intro p,.settings-copy,.welcome p,.no-selection{color:#62675f}.nav-item i{color:#4e544d}.editor-tool{color:#6d736b}.crumb span{color:#686d66}.app[data-theme="dark"] .crumb{color:#c2ccc4}.app[data-theme="dark"] .crumb b{color:#e0e8e1}.app[data-theme="dark"] .crumb span{color:#b1bdb4}.app[data-theme="dark"] .page-intro p,.app[data-theme="dark"] .settings-copy,.app[data-theme="dark"] .no-selection,.app[data-theme="dark"] .field-group>label,.app[data-theme="dark"] .checkline{color:#b1bdb4}
+.continuous-pages{display:flex;flex-direction:column;align-items:center;gap:20px;width:100%;padding-bottom:20px}.continuous-page{flex:0 0 auto;position:relative;display:block;background:white;box-shadow:0 3px 14px #1112}.continuous-page canvas{display:block;max-width:none;height:auto}
