@@ -2,6 +2,7 @@ import fontkit from '@pdf-lib/fontkit';
 import {degrees,PDFDocument,rgb,StandardFonts} from 'pdf-lib';
 import type {Mark} from './nativeFormat';
 import {loadOverlayFont,type OverlayFontStyle} from './overlayFonts';
+import {decodeCustomFont} from './customFont';
 import {coverGeometry} from './coverGeometry';
 import {textWidthWithSpacing,wrapTextLines} from './textLayout';
 
@@ -29,14 +30,14 @@ export async function exportEditedPdf(sourceBytes:Uint8Array,marks:Mark[],fontLo
   const fonts=new Map<string,FontEntry[]>();
   const fallback=await document.embedFont(StandardFonts.Helvetica);
   let usedFallback=false;
-  const fontTexts=new Map<string,{style:OverlayFontStyle;text:string}>();
+  const fontTexts=new Map<string,{style:OverlayFontStyle;text:string;customFontData?:string}>();
   for(const mark of marks){
     if(mark.hidden||mark.page<1||mark.page>document.getPageCount()||mark.imageData||mark.kind==='rect'||mark.kind==='line'||mark.kind==='ellipse')continue;
-    const key=(mark.bold?'b':'')+(mark.italic?'i':''),group=fontTexts.get(key),style={bold:mark.bold,italic:mark.italic};
-    fontTexts.set(key,{style,text:(group?.text??'')+mark.text});
+    const style={bold:mark.bold,italic:mark.italic},variant=(mark.bold?'b':'')+(mark.italic?'i':''),key=mark.customFontData?`custom:${mark.id}`:variant,group=fontTexts.get(key);
+    fontTexts.set(key,{style,text:(group?.text??'')+mark.text,customFontData:mark.customFontData});
   }
   for(const [key,group] of fontTexts){
-    const loaded=await fontLoader(group.style,group.text),data=Array.isArray(loaded)?loaded:[loaded];
+    const loaded=group.customFontData?decodeCustomFont(group.customFontData):await fontLoader(group.style,group.text),data=Array.isArray(loaded)?loaded:[loaded];
     fonts.set(key,await Promise.all(data.map(async bytes=>({font:await document.embedFont(bytes,{subset:false}),face:fontkit.create(bytes)}))));
   }
   for(const mark of marks){
@@ -56,7 +57,7 @@ export async function exportEditedPdf(sourceBytes:Uint8Array,marks:Mark[],fontLo
       continue;
     }
     if(mark.cover){const cover=coverGeometry(mark);page.drawRectangle({x:cover.x,y:height-cover.y-cover.height,width:cover.width,height:cover.height,rotate:degrees(-cover.rotation),color:rgb(1,1,1)});}
-    const key=(mark.bold?'b':'')+(mark.italic?'i':'');
+    const key=mark.customFontData?`custom:${mark.id}`:(mark.bold?'b':'')+(mark.italic?'i':'');
     const entry=fonts.get(key);
     if(!entry)continue;
     const fontRuns=(text:string):TextFontRun[]=>{const runs:TextFontRun[]=[];for(const character of Array.from(text)){const codePoint=character.codePointAt(0)!,embedded=character==='\n'||character==='\r'?entry![0]:entry!.find(candidate=>candidate.face.hasGlyphForCodePoint(codePoint));let font=embedded?.font;if(!font){try{fallback.encodeText(character);font=fallback;usedFallback=true}catch{throw new Error('Unsupported overlay characters are missing from EB Garamond and Helvetica')}}const last=runs[runs.length-1];if(last?.font===font)last.text+=character;else runs.push({text:character,font})}return runs};

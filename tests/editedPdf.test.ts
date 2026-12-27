@@ -39,6 +39,13 @@ describe('edited PDF output',()=>{
   const extracted=await extractedText(result.bytes);
   for(const value of text)expect(extracted).toContain(value);
  });
+ it('embeds an uploaded local TTF face as selectable overlay text',async()=>{
+  const source=await PDFDocument.create();source.addPage([612,792]);
+  const fontData=readFileSync(resolve(process.cwd(),'src/assets/fonts/eb-garamond-latin-regular.ttf')).toString('base64');
+  const result=await exportEditedPdf(await source.save(),[baseMark('custom-font',{text:'Local licensed font',customFontName:'Bulletin test.ttf',customFontData:fontData})],loadFont);
+  expect(result.usedFallback).toBe(false);
+  expect(await extractedText(result.bytes)).toContain('Local licensed font');
+ });
  it('uses Helvetica only when an EB Garamond glyph is missing but WinAnsi supports it',async()=>{
   const source=await PDFDocument.create();source.addPage([612,792]);
   const result=await exportEditedPdf(await source.save(),[baseMark('cover',{text:'Bulletin Š',cover:true})],loadFont);
