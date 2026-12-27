@@ -2,6 +2,7 @@ import fontkit from '@pdf-lib/fontkit';
 import {degrees,PDFDocument,rgb,StandardFonts} from 'pdf-lib';
 import type {Mark} from './nativeFormat';
 import {loadOverlayFont,type OverlayFontStyle} from './overlayFonts';
+import {coverGeometry} from './coverGeometry';
 
 const hexRgb=(hex:string):[number,number,number]=>{const value=hex.replace('#','');return [0,2,4].map(index=>parseInt(value.slice(index,index+2),16)/255) as [number,number,number]};
 export type FontLoader=(style:OverlayFontStyle)=>Promise<Uint8Array>;
@@ -26,7 +27,7 @@ export async function exportEditedPdf(sourceBytes:Uint8Array,marks:Mark[],fontLo
       page.drawRectangle({x:mark.x,y:height-mark.y-boxHeight,width:mark.width,height:boxHeight,rotate:degrees(-(mark.rotation??0)),color:rgb(...hexRgb(mark.color)),opacity:mark.opacity??1});
       continue;
     }
-    if(mark.cover)page.drawRectangle({x:mark.x-3,y:height-mark.y-mark.size-3,width:mark.width,height:mark.size+8,rotate:degrees(-(mark.rotation??0)),color:rgb(1,1,1)});
+    if(mark.cover){const cover=coverGeometry(mark);page.drawRectangle({x:cover.x,y:height-cover.y-cover.height,width:cover.width,height:cover.height,rotate:degrees(-cover.rotation),color:rgb(1,1,1)});}
     const key=(mark.bold?'b':'')+(mark.italic?'i':'');
     let entry=fonts.get(key);
     if(!entry){const data=await fontLoader({bold:mark.bold,italic:mark.italic});entry={font:await document.embedFont(data,{subset:false}),face:fontkit.create(data)};fonts.set(key,entry)}

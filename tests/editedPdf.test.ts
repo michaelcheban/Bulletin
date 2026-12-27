@@ -68,4 +68,11 @@ describe('edited PDF output',()=>{
   const matrices=pageMatrices(output);
   for(const angle of [30,45,60])expect(matrices.some(([a,b,c,d])=>Math.abs(a-Math.cos(angle*Math.PI/180))<1e-8&&Math.abs(b+Math.sin(angle*Math.PI/180))<1e-8&&Math.abs(c-Math.sin(angle*Math.PI/180))<1e-8&&Math.abs(d-Math.cos(angle*Math.PI/180))<1e-8)).toBe(true);
  });
+ it('keeps a moved replacement cover fixed at the original source coordinates',async()=>{
+  const source=await PDFDocument.create();source.addPage([612,792]);
+  const moved=baseMark('moved',{x:300,y:300,text:'Replacement',cover:true,coverBox:{x:20,y:30,width:80,height:16}});
+  const result=await exportEditedPdf(await source.save(),[moved],loadFont),output=await PDFDocument.load(result.bytes),matrices=pageMatrices(output);
+  expect(matrices.some(([, , , ,x,y])=>x===17&&y===743)).toBe(true);
+  expect(matrices.some(([, , , ,x,y])=>x===300&&y===474)).toBe(true);
+ });
 });
