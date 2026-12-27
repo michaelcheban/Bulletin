@@ -21,6 +21,7 @@ Browser-local release is deployed to https://rbc-bulletinprinting.pages.dev and 
 - Production Settings check selected System, reloaded to confirm the selection persisted, and observed the app resolve to the browser's current dark preference. Light was restored afterwards.
 - Active overlay autosave is debounced by 350 ms and writes only the current document record in IndexedDB. Switching documents flushes the pending record. The overlay-to-document sync runs only when overlay state changes, avoiding a stale mark snapshot being applied to a newly selected document.
 - Home can create a blank single-page PDF at a saved US Letter, US Legal, or A4 landscape size; Legal landscape is the default for the church bulletin workflow. The created PDF opens in Editor and is saved locally.
+- Library supports case-insensitive filename search and an All documents/Templates filter; clearing the no-results state restores the full local list.
 - Standard page selection; 2/4/6/9/16-up output with horizontal/vertical page order, margins, gutters, borders; left/right booklet binding with both/front/back sheet output and four-page padding; text-based blank-page skip.
 - Desktop shortcuts for opening, saving, Print Center, undo/redo, selected-overlay copy/paste/duplicate/delete, arrow-key movement, viewer search, and deselection; inputs and text areas keep their normal editing shortcuts.
 - Print Center applies current saved overlay edits before page filtering, n-up layout, and booklet imposition; unit tests verify the print-source branch.
