@@ -6,7 +6,7 @@ On Home, choose **Create blank document** to make a one-page PDF using the confi
 
 ## Import and view
 
-Choose **Open PDF** or **Import a bulletin**. Use the left thumbnails and page arrows or page-number field to navigate. Zoom with the plus/minus buttons, choose actual size, fit width, or fit page, rotate the view, or enter fullscreen. Thumbnails render as you approach them. Search finds extracted text.
+Choose **Open PDF** or **Import a bulletin**, or drag PDF files from your desktop onto the Bulletin workspace. A drop target appears while files are over the app. Drag and drop uses the same PDF validation, 200 MB file limit, and local storage path as the file picker. Use the left thumbnails and page arrows or page-number field to navigate. Zoom with the plus/minus buttons, choose actual size, fit width, or fit page, rotate the view, or enter fullscreen. Thumbnails render as you approach them. Search finds extracted text.
 
 ## Edit text overlays
 

@@ -28,3 +28,4 @@
 .source-image-control{position:absolute;z-index:1;display:grid;place-items:center;min-width:22px;min-height:22px;padding:0;border:1px dashed #176a4c;background:#ffffff55;color:#155f45;opacity:.8;touch-action:auto}.source-image-control:hover,.source-image-control:focus-visible{background:#fff;border-style:solid;opacity:1}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #176c43;outline-offset:2px}
 .overflow-warning{margin:5px 0 10px;padding:8px 9px;border-left:3px solid #a65b14;background:#fff5e7;color:#64390f;font-size:11px;line-height:1.45}
+.file-drop-overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#173929bb;padding:20px;pointer-events:none}.file-drop-overlay>div{display:flex;align-items:center;gap:12px;padding:24px 32px;border:2px dashed #fff;border-radius:12px;color:#fff;background:#174d39;font-size:18px;font-weight:650;box-shadow:0 12px 36px #0003}
