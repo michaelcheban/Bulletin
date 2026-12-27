@@ -1,6 +1,9 @@
 import {bookletPairs,parsePageRange} from './pdfOps';
 
 export type PrintLayout='Standard'|'Already arranged spread'|'Multiple pages per sheet'|'Booklet';
+export type StandardScale='actual'|'fit'|'shrink'|'custom';
+export type StandardPaper='source'|'letter'|'legal'|'a4'|'tabloid'|'custom';
+export type PrintOrientation='auto'|'portrait'|'landscape';
 export type PrintOptions={
   layout:PrintLayout;
   pageRange:string;
@@ -14,6 +17,14 @@ export type PrintOptions={
   borders:boolean;
   bookletBinding:'left'|'right';
   bookletSides:'both'|'front'|'back';
+  standardScale?:StandardScale;
+  standardScalePercent?:number;
+  standardPaper?:StandardPaper;
+  standardOrientation?:PrintOrientation;
+  standardMargin?:number;
+  centerOnPage?:boolean;
+  standardCustomWidth?:number;
+  standardCustomHeight?:number;
 };
 
 export function selectPrintPages(count:number,options:Pick<PrintOptions,'pageRange'|'pageFilter'|'currentPage'|'reverseOrder'>,blankPages:number[]=[]):number[]{
@@ -28,10 +39,38 @@ export function gridDimensions(pages:PrintOptions['pagesPerSheet']):{columns:num
   switch(pages){case 2:return{columns:2,rows:1};case 4:return{columns:2,rows:2};case 6:return{columns:3,rows:2};case 9:return{columns:3,rows:3};case 16:return{columns:4,rows:4}}
 }
 
+const PAPER_POINTS:Record<Exclude<StandardPaper,'source'|'custom'>,[number,number]>={letter:[612,792],legal:[612,1008],a4:[595.28,841.89],tabloid:[792,1224]};
+export function standardTargetSize(sourceWidth:number,sourceHeight:number,paper:StandardPaper='source',orientation:PrintOrientation='auto',customSize:[number,number]=[612,792]):[number,number]{
+  const sourceLandscape=sourceWidth>sourceHeight;
+  if(paper==='source'){
+    if(orientation==='auto'||sourceWidth===sourceHeight)return[sourceWidth,sourceHeight];
+    const long=Math.max(sourceWidth,sourceHeight),short=Math.min(sourceWidth,sourceHeight);
+    return orientation==='landscape'?[long,short]:[short,long];
+  }
+  const [portraitWidth,portraitHeight]=paper==='custom'?[clamp(customSize[0],72,14400),clamp(customSize[1],72,14400)]:PAPER_POINTS[paper],landscape=orientation==='auto'?sourceLandscape:orientation==='landscape';
+  return landscape?[portraitHeight,portraitWidth]:[portraitWidth,portraitHeight];
+}
+
+export function standardScaleFactor(sourceWidth:number,sourceHeight:number,targetWidth:number,targetHeight:number,mode:StandardScale='actual',percent=100,margin=0):number{
+  if(mode==='custom')return clamp(percent,1,500)/100;
+  if(mode==='actual')return 1;
+  const safeMargin=clamp(margin,0,Math.min(targetWidth,targetHeight)/3),fit=Math.min((targetWidth-2*safeMargin)/sourceWidth,(targetHeight-2*safeMargin)/sourceHeight);
+  return mode==='shrink'?Math.min(1,fit):fit;
+}
+
 export async function composePrintDocument(sourceBytes:Uint8Array,indices:number[],options:PrintOptions):Promise<Uint8Array>{
-  const {PDFDocument,rgb}=await import('pdf-lib');
+  const {PDFDocument,rgb,degrees}=await import('pdf-lib');
   const source=await PDFDocument.load(sourceBytes),output=await PDFDocument.create();
   if(!indices.length)throw new Error('No pages selected for printing');
+  if(options.layout==='Standard'&&(options.standardPaper!=='source'||options.standardOrientation&&options.standardOrientation!=='auto'||options.standardScale&&options.standardScale!=='actual'||options.centerOnPage===false)){
+    const scaleMode=options.standardScale??'actual',paper=options.standardPaper??'source',orientation=options.standardOrientation??'auto',margin=options.standardMargin??18,customSize:[number,number]=[options.standardCustomWidth??612,options.standardCustomHeight??792];
+    for(const index of indices){
+      const original=source.getPage(index),sourceSize=original.getSize(),[width,height]=standardTargetSize(sourceSize.width,sourceSize.height,paper,orientation,customSize),rotate=(sourceSize.width>sourceSize.height)!==(width>height),[embedded]=await output.embedPages([original]),orientedWidth=rotate?embedded.height:embedded.width,orientedHeight=rotate?embedded.width:embedded.height,scale=standardScaleFactor(orientedWidth,orientedHeight,width,height,scaleMode,options.standardScalePercent??100,margin),drawWidth=embedded.width*scale,drawHeight=embedded.height*scale,visibleWidth=orientedWidth*scale,visibleHeight=orientedHeight*scale;
+      const page=output.addPage([width,height]),offsetX=options.centerOnPage===false?0:(width-visibleWidth)/2,offsetY=options.centerOnPage===false?0:(height-visibleHeight)/2,x=rotate?offsetX+visibleWidth:offsetX,y=offsetY;
+      page.drawPage(embedded,{x,y,width:drawWidth,height:drawHeight,rotate:rotate?degrees(90):undefined});
+    }
+    return output.save();
+  }
   if(options.layout==='Standard'||options.layout==='Already arranged spread'){
     const pages=await output.copyPages(source,indices);pages.forEach(page=>output.addPage(page));
     return output.save();

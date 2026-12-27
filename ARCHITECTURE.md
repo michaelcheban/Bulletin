@@ -20,7 +20,7 @@ Bulletin is a browser-first React and TypeScript application. The current hosted
 | `ContinuousPages.tsx` | Optional continuous viewer with intersection-driven nearby-page rendering and canvas cleanup |
 | `history.ts`, `versions.ts`, `templates.ts` | Undo/redo, saved overlay snapshots, and template copies |
 | `nativeFormat.ts`, `documentStore.ts` | Package validation and browser-local document persistence |
-| `printDocument.ts`, `printSource.ts` | Print filtering, n-up layout, booklet imposition, and edited print sources |
+| `printDocument.ts`, `printSource.ts` | Print filtering, Standard paper sizing/scaling, n-up layout, booklet imposition, and edited print sources |
 | `blankDocument.ts`, `paperSizes.ts` | Lazy blank-PDF generation and supported paper-size options |
 | `preferences.ts` | Validated persistent appearance, paper, zoom, and print preferences |
 | `functions/api/documents/` | Optional Access-validated Pages Function API source; not included in the current static deployment |
