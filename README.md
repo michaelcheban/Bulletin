@@ -26,7 +26,7 @@ npm ci
 npm run dev
 ```
 
-Open the local Vite URL shown in the terminal. Import a PDF from **Open PDF**. Documents are saved in browser local storage. Browser storage is finite and can be cleared by the browser; export a `.bulletin` package for an independent backup.
+Open the local Vite URL shown in the terminal. Import a PDF from **Open PDF**. Documents are saved in IndexedDB in this browser profile, with localStorage fallback if IndexedDB is unavailable. Browser storage is finite and can be cleared by the browser; export a `.bulletin` package for an independent backup.
 
 ## Development checks
 

@@ -2,7 +2,7 @@
 
 ## Browser application
 
-`src/App.tsx` owns navigation, browser-local documents, the PDF.js document/render lifecycle, page search, overlay editing, package serialization, and print exports. PDF.js renders the visible page only; thumbnails render at a small scale and cancel their task when unmounted. pdf-lib copies existing pages for print output and adds new text overlays for changed exports. If no overlay exists, export uses the exact imported source bytes.
+`src/App.tsx` owns navigation, browser-local documents, the PDF.js document/render lifecycle, page search, overlay editing, package serialization, and print exports. `src/documentStore.ts` persists full PDF records in IndexedDB and migrates the earlier localStorage library on first load; localStorage remains a fallback when IndexedDB is unavailable. PDF.js renders the visible page only; stale page requests are stopped before they can write to the canvas, and thumbnails render at a small scale and cancel their task when unmounted. pdf-lib copies existing pages for print output and adds new text overlays for changed exports. If no overlay exists, export uses the exact imported source bytes.
 
 Coordinates for text overlays are stored in PDF point units from the top-left of the rendered page. Export converts the vertical coordinate to PDF's bottom-left origin. Unrelated source page content is not reflowed.
 
@@ -10,7 +10,7 @@ The editor extracts current-page text runs and presents a transparent hit target
 
 ## Persistence
 
-The browser stores each source PDF as base64 and overlay metadata in localStorage. This supports offline use without a server, but browser quota limits can be reached for large documents. `.bulletin` files are JSON packages containing the source bytes and overlay model. Cloud storage is optional and separate.
+The browser stores each source PDF as base64 and overlay metadata in IndexedDB, which supports larger local libraries than localStorage. Existing `bulletin.documents.v1` data is migrated on startup. If IndexedDB is unavailable or rejects a write, Bulletin falls back to localStorage and displays a quota warning. `.bulletin` files are JSON packages containing the source bytes and overlay model. Cloud storage is optional and separate.
 
 ## Cloudflare API
 

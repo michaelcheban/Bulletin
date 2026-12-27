@@ -14,4 +14,4 @@ Select a document and optional page range such as `1-4, 6`. Standard output copi
 
 ## Save and recover
 
-Imported documents and overlay edits are saved in browser-local storage. Use **Save Bulletin package** or the Library download control for a portable `.bulletin` backup. Import a package from Library to restore it. Clearing browser site data removes local documents.
+Imported documents and overlay edits are saved in browser IndexedDB. The **Auto-save edits** setting controls automatic overlay saves; imports, deletes, and **Save changes** persist immediately. Use **Save Bulletin package** or the Library download control for a portable `.bulletin` backup. Import a package from Library to restore it. Clearing browser site data removes local documents.
