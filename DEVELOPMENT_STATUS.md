@@ -4,7 +4,7 @@ Updated: 2026-12-27
 
 ## Current status
 
-Functional local-first initial release, with a production build and focused automated checks passing. The application is not yet production deployed or GitHub-published. Remaining editor, cloud, browser, and reference-fixture verification is documented below. Do not represent this as the full master specification being complete.
+Functional local-first initial release, with a production build and focused automated checks passing. Source is published under MIT at https://github.com/michaelcheban/Bulletin. The application is not yet production deployed. Remaining editor, cloud, browser, and reference-fixture verification is documented below. Do not represent this as the full master specification being complete.
 
 ## Implemented
 
@@ -20,12 +20,12 @@ Functional local-first initial release, with a production build and focused auto
 
 ## Still required for complete goal
 
-- Run final tests/build/security audit and verify unchanged byte-identical export against the actual reference PDF.
+- Re-run tests/build/security audit after the latest native package changes and verify the native package round trip in the browser.
 - Add or improve editor support for modifying original text/image/vector objects. Current editor adds text overlays; it is not the required full object conversion/editor.
-- Add undo/redo, drag/resize, source text highlight refinement, font embedding/missing-font handling, and comparison tooling.
+- Add overlay resize handles, source text highlight refinement, font embedding/missing-font handling, and comparison tooling. Drag movement and bounded undo/redo are implemented.
 - Improve local persistence beyond localStorage limits, document versions/recovery, and template support.
 - Cloudflare Pages project and D1 database/migration are created. R2 is waiting on Cloudflare checkout, which requires accepting terms and authorizing a payment method for recurring charges after free limits; nothing was submitted. Cloudflare Access is not configured, the site is not deployed, and the UI does not yet call the cloud API.
-- GitHub account publication remains pending: create public `Bulletin`, verify MIT/source/history privacy, push, and add automated GitHub checks.
+- The public `Bulletin` repository has MIT licensing, installation/self-hosting guidance, dependency notices, privacy-checked Git history, and GitHub Actions checks. Verify the latest workflow after pushing the current changes.
 - Browser-based repeated-open memory test, responsive/accessibility review, and physical printer verification remain pending.
 
 ## Known limitations and risks
