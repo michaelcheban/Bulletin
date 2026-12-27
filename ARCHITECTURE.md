@@ -4,6 +4,8 @@
 
 `src/App.tsx` owns navigation, browser-local documents, the PDF.js document/render lifecycle, page search, overlay editing, package serialization, and print exports. `src/documentStore.ts` persists full PDF records in IndexedDB and migrates the earlier localStorage library on first load; localStorage remains a fallback when IndexedDB is unavailable. PDF.js renders the visible page only; stale page requests are stopped before they can write to the canvas, and thumbnails render at a small scale and cancel their task when unmounted. pdf-lib copies existing pages for print output and adds new text overlays for changed exports. If no overlay exists, export uses the exact imported source bytes.
 
+`src/shortcuts.ts` resolves desktop key combinations while the app component performs actions. Text inputs and textareas are excluded so browser and text-editing shortcuts remain available. Copy/paste uses a browser-session overlay clipboard.
+
 Coordinates for text overlays are stored in PDF point units from the top-left of the rendered page. Export converts the vertical coordinate to PDF's bottom-left origin. Unrelated source page content is not reflowed.
 
 The editor extracts current-page text runs and presents a transparent hit target over each run. Selecting one creates an editable overlay at its extracted coordinates and enables a cover rectangle. New and selected overlays can be moved by drag/drop. Each text, width, color, position, add, or remove change is checkpointed in a bounded 50-entry undo/redo history.

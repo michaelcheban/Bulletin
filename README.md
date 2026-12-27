@@ -12,6 +12,7 @@
 - Download an untouched PDF directly from the original stored bytes when there are no edits.
 - Save and restore a `.bulletin` package containing the source PDF and overlay data.
 - Prepare standard, already-arranged spread, 2/4-up, or saddle-stitch booklet PDFs; choose page ranges and skip pages without extractable text.
+- Use desktop keyboard shortcuts for navigation, saving, editing, and search; the full list is in Settings and the User Guide.
 - Cloudflare Pages hosting for the browser-local app. A protected file API exists in source but is not deployed; R2 and Access are not configured.
 
 The hosted browser-local instance is available at [rbc-bulletinprinting.pages.dev](https://rbc-bulletinprinting.pages.dev). It stores documents in the current browser and does not have cloud document routes enabled.
