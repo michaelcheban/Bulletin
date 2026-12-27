@@ -1,6 +1,6 @@
 ## Appearance and preferences
 
-In Settings, choose **System**, **Light**, or **Dark** under Interface. System follows the device appearance and updates when that preference changes. Your choice is saved in this browser. It changes Bulletin controls and workspace surfaces; PDF page rendering and exported document colors are unchanged. Settings also controls the default zoom and blank-page size, Print Center layout, standard paper, orientation and scaling, pages per sheet, booklet binding/sides, autosave, and textless-page filtering. Standard print defaults apply when you open Print Center; copies and duplex remain printer-dialog choices because the browser cannot set hardware print preferences.
+In Settings, choose **System**, **Light**, or **Dark** under Interface. System follows the device appearance and updates when that preference changes. Your choice is saved in this browser. It changes Bulletin controls and workspace surfaces; PDF page rendering and exported document colors are unchanged. Settings also controls the default zoom and blank-page size, Print Center layout, standard paper, orientation and scaling, pages per sheet, booklet binding/sides, autosave, and textless-page filtering. Standard print defaults apply when you open Print Center. Copies, collation, duplex, and color preferences are reminders because the browser cannot set physical printer options; choose them in the system print dialog.
 
 ## Create a blank document
 
