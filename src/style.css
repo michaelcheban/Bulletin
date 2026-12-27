@@ -26,3 +26,4 @@
 .snap-guide{position:absolute;z-index:1000;pointer-events:none;background:#dc6651;box-shadow:0 0 0 1px #dc665155}.snap-guide.vertical{top:0;bottom:0;width:1px}.snap-guide.horizontal{left:0;right:0;height:1px}
 .source-cover{position:absolute;background:#fff;pointer-events:none;z-index:0}
 .source-image-control{position:absolute;z-index:1;display:grid;place-items:center;min-width:22px;min-height:22px;padding:0;border:1px dashed #176a4c;background:#ffffff55;color:#155f45;opacity:.8;touch-action:auto}.source-image-control:hover,.source-image-control:focus-visible{background:#fff;border-style:solid;opacity:1}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #176c43;outline-offset:2px}
