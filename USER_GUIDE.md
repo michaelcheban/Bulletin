@@ -39,3 +39,7 @@ Open **Library** and search by the document filename. Choose **Templates** to sh
 ## Keyboard shortcuts
 
 On desktop, use Ctrl/Cmd+O to open a PDF, Ctrl/Cmd+S to save the current document, and Ctrl/Cmd+P to open Print Center. Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z undo and redo. In the Editor, Ctrl/Cmd+C copies the selected overlay, Ctrl/Cmd+V pastes it, Ctrl/Cmd+D duplicates it, Delete removes it, and arrow keys move it by one PDF point (Shift+arrow moves ten points). Escape deselects. Ctrl/Cmd+F focuses document search in PDF Viewer. Shortcuts do not intercept normal typing in text fields.
+
+### Printer dialog preferences
+
+Print Center shows copies, collation, duplex, and color reminders beside the print layout. The browser cannot set physical printer options; choose those values in the system print dialog. In Settings, customize their defaults. **Use church bulletin preset** prepares an already-arranged spread in landscape at the source page size and restores the saved reminder values (50 copies, collated, flip short edge, color by default). Confirm your printer’s supported settings and paper in its dialog.

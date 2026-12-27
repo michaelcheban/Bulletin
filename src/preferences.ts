@@ -2,8 +2,10 @@ import {PAPER_SIZES,type PaperSize} from './paperSizes';
 import type {PrintLayout,PrintOptions,PrintOrientation,StandardPaper,StandardScale} from './printDocument';
 
 export type Theme='light'|'dark'|'system';
-export type Settings={defaultZoom:number;defaultPaperSize:PaperSize;theme:Theme;autosave:boolean;deleteBlank:boolean;defaultPrintLayout:PrintLayout;defaultPagesPerSheet:PrintOptions['pagesPerSheet'];defaultBookletBinding:PrintOptions['bookletBinding'];defaultBookletSides:PrintOptions['bookletSides'];defaultStandardPaper:StandardPaper;defaultStandardOrientation:PrintOrientation;defaultStandardScale:StandardScale};
-export const DEFAULT_SETTINGS:Settings={defaultZoom:60,defaultPaperSize:'legal-landscape',theme:'light',autosave:true,deleteBlank:true,defaultPrintLayout:'Standard',defaultPagesPerSheet:2,defaultBookletBinding:'left',defaultBookletSides:'both',defaultStandardPaper:'source',defaultStandardOrientation:'auto',defaultStandardScale:'actual'};
+export type PrintDuplex='simplex'|'long-edge'|'short-edge';
+export type PrintColorMode='color'|'grayscale';
+export type Settings={defaultZoom:number;defaultPaperSize:PaperSize;theme:Theme;autosave:boolean;deleteBlank:boolean;defaultPrintLayout:PrintLayout;defaultPagesPerSheet:PrintOptions['pagesPerSheet'];defaultBookletBinding:PrintOptions['bookletBinding'];defaultBookletSides:PrintOptions['bookletSides'];defaultStandardPaper:StandardPaper;defaultStandardOrientation:PrintOrientation;defaultStandardScale:StandardScale;defaultCopies:number;defaultCollation:boolean;defaultDuplex:PrintDuplex;defaultColorMode:PrintColorMode};
+export const DEFAULT_SETTINGS:Settings={defaultZoom:60,defaultPaperSize:'legal-landscape',theme:'light',autosave:true,deleteBlank:true,defaultPrintLayout:'Standard',defaultPagesPerSheet:2,defaultBookletBinding:'left',defaultBookletSides:'both',defaultStandardPaper:'source',defaultStandardOrientation:'auto',defaultStandardScale:'actual',defaultCopies:50,defaultCollation:true,defaultDuplex:'short-edge',defaultColorMode:'color'};
 
 export function parseSettings(raw:string|null):Settings{
  try{
@@ -21,7 +23,11 @@ export function parseSettings(raw:string|null):Settings{
    defaultBookletSides:value.defaultBookletSides==='front'||value.defaultBookletSides==='back'?value.defaultBookletSides:DEFAULT_SETTINGS.defaultBookletSides,
    defaultStandardPaper:(['source','letter','legal','a3','a4','a5','tabloid','custom'] as string[]).includes(value.defaultStandardPaper)?value.defaultStandardPaper as StandardPaper:DEFAULT_SETTINGS.defaultStandardPaper,
    defaultStandardOrientation:(['auto','portrait','landscape'] as string[]).includes(value.defaultStandardOrientation)?value.defaultStandardOrientation as PrintOrientation:DEFAULT_SETTINGS.defaultStandardOrientation,
-   defaultStandardScale:(['actual','fit','shrink','custom'] as string[]).includes(value.defaultStandardScale)?value.defaultStandardScale as StandardScale:DEFAULT_SETTINGS.defaultStandardScale
+   defaultStandardScale:(['actual','fit','shrink','custom'] as string[]).includes(value.defaultStandardScale)?value.defaultStandardScale as StandardScale:DEFAULT_SETTINGS.defaultStandardScale,
+   defaultCopies:Number.isInteger(value.defaultCopies)&&value.defaultCopies>=1&&value.defaultCopies<=999?value.defaultCopies:DEFAULT_SETTINGS.defaultCopies,
+   defaultCollation:typeof value.defaultCollation==='boolean'?value.defaultCollation:DEFAULT_SETTINGS.defaultCollation,
+   defaultDuplex:(['simplex','long-edge','short-edge'] as string[]).includes(value.defaultDuplex)?value.defaultDuplex as PrintDuplex:DEFAULT_SETTINGS.defaultDuplex,
+   defaultColorMode:value.defaultColorMode==='grayscale'?'grayscale':'color'
   };
  }catch{return DEFAULT_SETTINGS}
 }
