@@ -9,7 +9,7 @@ Functional local-first initial release, with a production build and focused auto
 ## Implemented
 
 - React/TypeScript/Vite application shell with Home, PDF Viewer, Editor, Print Center, Library, and Settings views.
-- PDF import validation (PDF type, 200 MB cap), source preservation in browser storage, PDF.js page render, thumbnails, page navigation, zoom, text search, and metadata display.
+- PDF import validation (PDF type, 200 MB cap), source preservation in browser storage, PDF.js page render with stale-task cancellation and page-proxy cleanup, thumbnails, page navigation, zoom, text search, and metadata display.
 - Untouched export path downloads the stored source bytes without rebuilding the PDF.
 - Fixed-position source text run selection plus overlay add/edit/style/cover/export, pointer drag, resize handle and keyboard width adjustment, and bounded undo/redo; unrelated page coordinates are not reflowed. Overlay edits autosave to local browser storage.
 - `.bulletin` JSON package export/import.
@@ -20,7 +20,7 @@ Functional local-first initial release, with a production build and focused auto
 
 ## Still required for complete goal
 
-- Verify native package round trip and overlay drag/resize in the browser; run the final tests/build/security audit after the latest editor changes.
+- Verify rapid page/zoom changes do not let stale PDF renders overwrite the active canvas; run tests/build/security audit after the latest render-lifecycle change.
 - Add or improve editor support for modifying original text/image/vector objects. Current editor adds text overlays; it is not the required full object conversion/editor.
 - Add source text highlight refinement, font embedding/missing-font handling, and original-versus-edited comparison tooling. Drag movement, resize, and bounded undo/redo are implemented; automated tests cover the geometry helpers.
 - Improve local persistence beyond localStorage limits, document versions/recovery, and template support.
