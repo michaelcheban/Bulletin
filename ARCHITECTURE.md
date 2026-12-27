@@ -33,6 +33,10 @@ Bulletin is a browser-first React and TypeScript application. The current hosted
 4. Overlay state is autosaved to the local IndexedDB record. Manual versions and `.bulletin` exports preserve the source bytes and overlay model.
 5. An unchanged export downloads the source byte-for-byte. An edited export embeds supported overlay fonts/assets on a reconstructed PDF copy. Inspect edited output before printing.
 
+## Editor canvas choice
+
+Bulletin does not use Fabric.js. PDF.js renders the original PDF page to a canvas; React positions HTML overlay elements over that page using PDF-point coordinates. This keeps the source page as an immutable background, keeps overlay text in ordinary DOM nodes with labelled property controls, and avoids introducing a second canvas scene graph whose serialization would have to be translated back into the PDF overlay model. The choice is scoped to independent fixed-position edits: it does not provide arbitrary vector-path extraction, mixed inline formatting inside a text object, or safe removal of unsupported source artwork. Those limitations remain explicit in the editor and release notes.
+
 ## Cloud boundary
 
 The static deployment does not publish Pages Functions and returns 404 for `/api/documents`. It has no D1 or R2 bindings and does not upload local documents. Optional backend source validates Cloudflare Access JWTs and scopes document operations by subject, but backend integration is not deployable until owner-only Access, private R2, bindings, and end-to-end authorization checks are configured. R2 activation currently needs account billing authorization; this project has not submitted it.

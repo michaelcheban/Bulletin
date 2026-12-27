@@ -12,7 +12,7 @@ This checklist tracks the original master specification together with the later 
 | 4 | Project purpose | **Verified.** Local PDF correction and printing workflow is documented and implemented without registration or SaaS features. |
 | 5 | Reference documents | **Verified with scope limits.** The local reference PDF was used for viewing, dimensions, text, byte-preservation, and output checks. Reference source files are excluded from Git. |
 | 6 | PDF preservation principles | **Partial.** Unchanged export is byte-identical; overlays preserve unrelated coordinates. Source replacement uses a limited visual cover, not stream deletion or redaction. |
-| 7 | Preferred technology stack | **Partial.** React, TypeScript, Vite, Tailwind, PDF.js, pdf-lib/fontkit, Wrangler, and Vitest are used. Fabric.js and React Testing Library are not; the editor uses its own DOM overlay model. |
+| 7 | Preferred technology stack | **Partial.** React, TypeScript, Vite, Tailwind, PDF.js, pdf-lib/fontkit, Wrangler, and Vitest are used. Fabric.js and React Testing Library are not; the editor uses a custom DOM overlay model, and the Fabric choice is documented in `ARCHITECTURE.md`. |
 | 8 | Application design and accessibility | **Partial.** Responsive themes and accessible control names have targeted checks; full browser, contrast, keyboard-only, and screen-reader conformance remains open. |
 | 9 | Main navigation | **Verified.** Home, PDF Viewer, Editor, Print Center, Library, and Settings are implemented. |
 | 10 | PDF importing | **Partial.** Local PDF selection, drop handler, file-size/type validation, page count, and safe malformed/password errors exist. Full import-time extraction/warning reporting and actual OS drag/drop are not verified. |
