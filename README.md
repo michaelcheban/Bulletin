@@ -4,7 +4,7 @@
 
 ## Features
 
-- Import and view PDF files, browse page thumbnails, zoom, and search extracted text.
+- Import and view PDF files, browse lazy page thumbnails, jump to pages, rotate, fit/zoom, and search extracted text. Same-style text fragments on a visual line are grouped for source replacement while separated columns and font styles remain distinct.
 - Select extracted text runs for fixed-position replacement overlays, add text blocks, drag and resize overlays, edit text/size/color/width and EB Garamond regular/bold/italic styling, compare against the untouched source page, and undo/redo up to 50 changes. Use the selected overlay’s corner grip or arrow keys to adjust its width. Cover the source region before exporting when needed.
 - Print Center applies saved overlays before page-range filtering and layout imposition, so print-ready output includes the current edits.
 - Save up to ten local overlay recovery versions per document and restore a saved state from the editor.

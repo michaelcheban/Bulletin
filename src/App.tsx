@@ -15,6 +15,7 @@ import {preparePrintSource} from './printSource';
 import {resolveShortcut} from './shortcuts';
 import {composePrintDocument,selectPrintPages,type PrintOptions} from './printDocument';
 import {viewerMarkPosition} from './viewerGeometry';
+import {groupTextRuns} from './textGrouping';
 const loadPdfjs=async()=>{const p=await import('pdfjs-dist');p.GlobalWorkerOptions.workerSrc=new URL('pdfjs-dist/build/pdf.worker.min.mjs',import.meta.url).toString();return p};
 type SourceRun={id:string;text:string;left:number;top:number;width:number;height:number;x:number;y:number;size:number;pdfWidth:number;bold:boolean;italic:boolean};
 type Doc = { id:string; name:string; bytes:string; updated:number; marks:Mark[];versions?:VersionSnapshot[];isTemplate?:boolean };
@@ -67,12 +68,13 @@ export default function App(){
     extractedPage=await pdfRef.current.getPage(page);
     const p=extractedPage,vp=p.getViewport({scale:zoom}),pdfjs=await loadPdfjs(),tc=await p.getTextContent();
     if(cancelled)return;
-    setSourceRuns((tc.items as any[]).filter(i=>typeof i.str==="string"&&i.str.trim()).map((i,index)=>{
+    const extracted=(tc.items as any[]).filter(i=>typeof i.str==="string"&&i.str.trim()).map((i,index)=>{
      const t=pdfjs.Util.transform(vp.transform,i.transform),height=Math.max(8,Math.hypot(t[2],t[3])),width=Math.max(height*.75,i.width*zoom);
      let sourceFont:any={name:i.fontName};try{sourceFont=p.commonObjs.get(i.fontName)}catch{}
      const style=inferSourceStyle(sourceFont);
      return{id:String(page)+"-"+index,text:i.str,left:t[4],top:t[5]-height,width,height,x:t[4]/zoom,y:(t[5]-height)/zoom,size:height/zoom,pdfWidth:width/zoom,...style};
-    }));
+    });
+    setSourceRuns(groupTextRuns(extracted).map((group,index)=>({id:`${page}-group-${index}`,text:group.text,left:group.left,top:group.top,width:group.width,height:group.height,x:group.left/zoom,y:group.top/zoom,size:group.size,pdfWidth:group.width/zoom,bold:group.bold,italic:group.italic})));
    }catch(error){console.warn("Could not build selectable PDF text layer",error);setSourceRuns([])}
    finally{extractedPage?.cleanup?.()}
   };
