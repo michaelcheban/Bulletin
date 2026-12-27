@@ -2,9 +2,9 @@
 
 ## Cloudflare Pages
 
-Target: project `rbc-bulletinprinting`, default `pages.dev` hostname. `wrangler.toml` declares the static output, D1 and R2 bindings, and migration directory. The committed D1 ID is for the Datorg Studios account; replace it when self-hosting. Create the named R2 bucket privately.
+Target: project `rbc-bulletinprinting`, default hostname `https://rbc-bulletinprinting.pages.dev`. The release command stages only Vite's `dist` directory in a temporary folder before deploying, so the repository's `functions/` directory and its cloud storage API routes are not published. The deployed app uses browser-local document storage. `wrangler.toml` retains the D1/R2 configuration for later protected backend deployment; the committed D1 ID is for the Datorg Studios account, and the named R2 bucket does not exist yet.
 
-Before production use, create a Cloudflare Access self-hosted application for the Pages hostname and allow only the owner's identity. Add the Access team domain and application audience tag as Pages variables `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`. The API denies requests when either is missing and verifies signed JWTs against Cloudflare's published JWKS. Never enable cloud file use until Access protects the hostname and the binding/audience values have been verified.
+The current Pages deployment is frontend-only and has no cloud document API routes. A top-level `404.html` also makes unknown paths such as `/api/documents` return a 404 instead of the SPA page. Before publishing Functions or enabling cloud file use, create a Cloudflare Access self-hosted application for the Pages hostname and allow only the owner's identity. Add the Access team domain and application audience tag as Pages variables `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`. The API denies requests when either is missing and verifies signed JWTs against Cloudflare's published JWKS. Never publish cloud file routes until Access protects the hostname and the binding/audience values have been verified.
 
 ```sh
 npm ci
@@ -20,7 +20,7 @@ No domain purchase, billing authorization, public bucket access, or unrelated DN
 
 ## Current account setup
 
-The `rbc-bulletinprinting` Pages project and `bulletin` D1 database exist, and migration `0001_documents.sql` is applied. R2 bucket creation is waiting because Cloudflare requires the R2 checkout to be completed first. That checkout lists $0/month within its free allowance but requires account billing details, agreement to terms, and authorization for recurring charges above free limits. No checkout was submitted. The app is not deployed, and Cloudflare Access is not configured yet.
+The `rbc-bulletinprinting` Pages project and `bulletin` D1 database exist, and migration `0001_documents.sql` is applied. The frontend deploys without publishing Functions. R2 bucket creation is waiting because Cloudflare requires the R2 checkout to be completed first. That checkout lists $0/month within its free allowance but requires account billing details, agreement to terms, and authorization for recurring charges above free limits. No checkout was submitted. Cloudflare Access is not configured.
 
 ## Local Pages Functions
 

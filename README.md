@@ -6,18 +6,21 @@
 
 - Import and view PDF files, browse page thumbnails, zoom, and search extracted text.
 - Select extracted text runs for fixed-position replacement overlays, add text blocks, drag and resize overlays, edit text/size/color/width and EB Garamond regular/bold/italic styling, compare against the untouched source page, and undo/redo up to 50 changes. Use the selected overlay’s corner grip or arrow keys to adjust its width. Cover the source region before exporting when needed.
+- Print Center applies saved overlays before page-range filtering and layout imposition, so print-ready output includes the current edits.
 - Save up to ten local overlay recovery versions per document and restore a saved state from the editor.
 - Mark a local PDF and its current overlays as a reusable template, then create an independent copy for the next bulletin.
 - Download an untouched PDF directly from the original stored bytes when there are no edits.
 - Save and restore a `.bulletin` package containing the source PDF and overlay data.
 - Prepare standard, already-arranged spread, 2/4-up, or saddle-stitch booklet PDFs; choose page ranges and skip pages without extractable text.
-- Optional Cloudflare Pages, D1, R2, and Cloudflare Access protected file API configuration.
+- Cloudflare Pages hosting for the browser-local app. A protected file API exists in source but is not deployed; R2 and Access are not configured.
+
+The hosted browser-local instance is available at [rbc-bulletinprinting.pages.dev](https://rbc-bulletinprinting.pages.dev). It stores documents in the current browser and does not have cloud document routes enabled.
 
 The editor currently adds overlays. It does not convert every original PDF text run, vector, and image into individually editable objects. Covering source content is an overlay, not secure redaction. The UI warns that edited output preserves original content beneath the overlay. Some complex PDFs, unusual fonts, annotations, or transparency may not match a professional PDF editing suite. Always inspect an exported PDF before printing.
 
 ## Stack
 
-React, TypeScript, Vite, Tailwind CSS 4, PDF.js, pdf-lib, `@pdf-lib/fontkit`, Fontsource EB Garamond, Vitest, Cloudflare Pages Functions, D1, R2, and `jose` for Cloudflare Access JWT verification.
+React, TypeScript, Vite, Tailwind CSS 4, PDF.js, pdf-lib, `@pdf-lib/fontkit`, EB Garamond, Vitest, Cloudflare Pages Functions, D1, R2, and `jose` for Cloudflare Access JWT verification. The hosted deployment is static and browser-local.
 
 ## Requirements and local use
 
@@ -42,16 +45,11 @@ Vitest runs focused unit tests. Keep browser-based PDF checks sequential to limi
 
 ## Cloudflare self-hosting
 
-The Pages project name defaults to `rbc-bulletinprinting`. It can use the free `pages.dev` address; no custom domain is required. Deploying requires an authenticated Cloudflare account with Pages, D1, and R2 enabled. Do not enable billing or paid features for this project.
+The existing personal instance is deployed at [https://rbc-bulletinprinting.pages.dev](https://rbc-bulletinprinting.pages.dev). Frontend deployment requires Pages only and does not publish the repository's Functions directory. `npm run deploy` builds the app and stages only static `dist` assets. Cloud document storage is disabled. Do not enable billing or paid features for this project.
 
-1. Create a private R2 bucket named `rbc-bulletinprinting-private`.
-2. Create a D1 database named `bulletin`. Replace the committed owner-account `database_id` in `wrangler.toml` with the ID returned for your account.
-3. Apply the schema: `npx wrangler d1 migrations apply bulletin --remote`.
-4. Create a Cloudflare Access application covering the Pages hostname. Restrict it to the owner's identity. Set the application audience tag and team domain as `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN` in Pages production variables. Access must be active and checked before private cloud storage is enabled.
-5. Confirm the Pages D1 binding `DB` and R2 binding `DOCUMENTS` match `wrangler.toml`. Keep the R2 bucket private; do not create public object URLs or permissive CORS rules.
-6. Publish with `npm run deploy` after the account configuration is complete.
+Frontend deployment does not need D1, R2, or Access. For an optional protected cloud backend, create a private R2 bucket named `rbc-bulletinprinting-private`, configure owner-only Cloudflare Access for the Pages hostname, then set `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN`. Configure the `DB` and `DOCUMENTS` bindings in `wrangler.toml`, apply the D1 migration, and publish Functions only after testing owner-only authorization. Cloudflare R2 activation may ask for billing information and terms acceptance; do not continue unless the owner chooses to authorize it.
 
-The API rejects requests without a valid Access JWT, verifies issuer and audience, scopes rows and objects by the token subject, and uses parameterized D1 statements. It supports list, PDF upload, download, and delete. When these bindings are absent, local browser functionality still works and the API returns a configuration error.
+The source API rejects requests without a valid Access JWT, verifies issuer and audience, scopes rows and objects by the token subject, and uses parameterized D1 statements. It supports list, PDF upload, download, and delete. These Functions are not in the current Pages deployment; unknown API paths return 404. Local browser functionality does not depend on them.
 
 ## Configuration and data
 
@@ -59,7 +57,7 @@ Production bindings and non-secret Access settings are declared in `wrangler.tom
 
 ## Privacy
 
-No public registration, accounts, analytics, or marketing functionality is included. A Pages URL is not authentication. Protect the hosted instance with Cloudflare Access before storing church documents there. Browser-local files are private to that browser profile, not encrypted, and not automatically synchronized.
+No public registration, accounts, analytics, or marketing functionality is included. Browser-local files stay in that browser profile and are not encrypted or synchronized. Cloud documents must not be enabled until Cloudflare Access and private storage are fully configured.
 
 ## Print limitations
 

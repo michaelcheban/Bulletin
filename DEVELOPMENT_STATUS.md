@@ -4,7 +4,7 @@ Updated: 2026-12-27
 
 ## Current status
 
-Functional local-first initial release, with a production build and focused automated checks passing. Source is published under MIT at https://github.com/michaelcheban/Bulletin. The application is not yet production deployed. Remaining editor, cloud, browser, and reference-fixture verification is documented below. Do not represent this as the full master specification being complete.
+Browser-local release is deployed to https://rbc-bulletinprinting.pages.dev and the source is published under MIT at https://github.com/michaelcheban/Bulletin. The Pages deployment stages only static assets: it has no Functions, D1/R2 bindings, or cloud document endpoints. Local PDF viewing, overlays, printing, exporting, and IndexedDB storage remain available. Do not represent this as the full master specification being complete.
 
 ## Implemented
 
@@ -15,6 +15,7 @@ Functional local-first initial release, with a production build and focused auto
 - Fixed-position source text run selection plus overlay add/edit/style/cover/export, source bold/italic inference when PDF.js exposes font metadata, embedded EB Garamond regular/bold/italic/bold italic overlays, pointer drag, resize handle and keyboard width adjustment, original-versus-edited view toggle, and bounded undo/redo; unrelated page coordinates are not reflowed. Overlay edits autosave to browser IndexedDB.
 - `.bulletin` JSON package export/import. Browser-local documents now use IndexedDB with migration from the earlier localStorage library and a quota-limited fallback. Up to ten manual overlay version snapshots can be saved and restored per local document. Browser check reloaded both migrated local PDFs successfully.
 - Standard page selection, 2/4-up output, booklet imposition with four-page padding, and text-based blank-page skip.
+- Print Center applies current saved overlay edits before page filtering, n-up layout, and booklet imposition; unit tests verify the print-source branch.
 - Pages Function with Access JWT signature/issuer/audience validation and per-subject D1/R2-scoped list/upload/download/delete operations; tests reject missing Access assertions and missing bindings.
 - D1 migration, Wrangler bindings, Git ignore rules, MIT license, documentation, and booklet/range/byte-copy unit tests.
 - Reference inspection: 3 pages, 1008 × 612 pt; first 2 are spreads, page 3 has no extractable text; EB Garamond regular/bold/italic/bold-italic embedded; 16 image placements including soft masks.
@@ -25,9 +26,9 @@ Functional local-first initial release, with a production build and focused auto
 - Add or improve editor support for modifying original text/image/vector objects. Current editor adds text overlays; it is not the required full object conversion/editor.
 - Improve source text grouping and verify style inference against a wider range of PDFs; broaden font coverage beyond the bundled Latin EB Garamond. Drag movement, resize, original comparison toggle, and bounded undo/redo are implemented; automated tests cover their behavior.
 - Browser-local overlay version snapshots and PDF/overlay template copies are implemented. Template creation/use passed a browser smoke check. Saved overlay snapshot recovery survived a full browser reload and restored the earlier overlay state.
-- Cloudflare Pages project and D1 database/migration are created. R2 is waiting on Cloudflare checkout, which requires accepting terms and authorizing a payment method for recurring charges after free limits; nothing was submitted. Cloudflare Access is not configured, the site is not deployed, and the UI does not yet call the cloud API.
+- Cloudflare Pages project is deployed at https://rbc-bulletinprinting.pages.dev. The deployment command stages only `dist`, omits `functions/`, and includes a top-level 404 page so `/api/documents` is unavailable. R2 is waiting on Cloudflare checkout, which requires accepting terms and authorizing a payment method for recurring charges after free limits; nothing was submitted. Cloudflare Access is not configured, and the UI does not call the cloud API. The existing D1 account setup is not bound to the static deployment.
 - The public `Bulletin` repository has MIT licensing, installation/self-hosting guidance, dependency notices, privacy-checked Git history, and GitHub Actions checks. CI passed through `ecae534`.
-- Browser-based repeated-open memory test, responsive/accessibility review, and physical printer verification remain pending.
+- Browser-based repeated-open memory test, complete accessibility review, and physical printer verification remain pending. Production responsive checks covered the Home, PDF Viewer, Editor, and Print Center empty states at 390 px and 1280 px widths.
 
 ## Known limitations and risks
 
@@ -40,7 +41,7 @@ Functional local-first initial release, with a production build and focused auto
 
 ## Recent verification
 
-- `npm test`: 57 tests passed with a two-worker cap; browser check saved, edited, reloaded, and restored a test overlay version, then removed the synthetic test PDF. Template creation and independent copy opening passed a browser smoke check; both synthetic records were removed.
+- `npm test`: 59 tests passed with a two-worker cap; browser check saved, edited, reloaded, and restored a test overlay version, then removed the synthetic test PDF. Template creation and independent copy opening passed a browser smoke check; both synthetic records were removed. A synthetic print-center download included current overlay edits and produced a one-page PDF. Production Home, PDF Viewer, Editor, and Print Center empty states rendered at desktop and mobile widths without horizontal overflow; no console errors were observed.
 - `npm run build`: passed after dynamic PDF engine splitting. PDF.js/pdf-lib are deferred from the app-shell bundle.
 - Browser check: imported the reference, verified page metadata and search, selected a source date run, applied a covered replacement, exported an edited PDF, and generated booklet output.
 - Browser check: editor supports undo and redo, and a dragged text block changes its stored page coordinates.

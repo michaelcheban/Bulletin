@@ -1,7 +1,7 @@
-import regular from '@fontsource/eb-garamond/files/eb-garamond-latin-400-normal.woff2?url';
-import bold from '@fontsource/eb-garamond/files/eb-garamond-latin-700-normal.woff2?url';
-import italic from '@fontsource/eb-garamond/files/eb-garamond-latin-400-italic.woff2?url';
-import boldItalic from '@fontsource/eb-garamond/files/eb-garamond-latin-700-italic.woff2?url';
+import regular from './assets/fonts/eb-garamond-latin-regular.ttf?url';
+import bold from './assets/fonts/eb-garamond-latin-bold.ttf?url';
+import italic from './assets/fonts/eb-garamond-latin-italic.ttf?url';
+import boldItalic from './assets/fonts/eb-garamond-latin-bold-italic.ttf?url';
 
 export type OverlayFontStyle={bold?:boolean;italic?:boolean};
 export function overlayFontUrl(style:OverlayFontStyle):string {

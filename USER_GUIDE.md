@@ -10,7 +10,7 @@ Open **Edit** and click a highlighted source text run to replace it at the same 
 
 ## Print preparation
 
-Select a document and optional page range such as `1-4, 6`. Standard output copies selected pages. Multiple-pages-per-sheet creates a new sheet with two or four pages. Booklet pairs pages for saddle stitching and pads to four-page signatures. The blank-page option currently detects textless pages; review image-only pages before excluding them.
+Select a document and optional page range such as `1-4, 6`. Print Center includes saved overlays from the editor before building the output. Standard output copies selected pages. Multiple-pages-per-sheet creates a new sheet with two or four pages. Booklet pairs pages for saddle stitching and pads to four-page signatures. The blank-page option currently detects textless pages; review image-only pages before excluding them.
 
 ## Save and recover
 

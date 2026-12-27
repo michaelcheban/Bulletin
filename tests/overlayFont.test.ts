@@ -6,19 +6,19 @@ import {describe,expect,it} from 'vitest';
 import {overlayFontUrl} from '../src/overlayFonts';
 
 const files={
- regular:'eb-garamond-latin-400-normal.woff2',
- bold:'eb-garamond-latin-700-normal.woff2',
- italic:'eb-garamond-latin-400-italic.woff2',
- boldItalic:'eb-garamond-latin-700-italic.woff2'
+ regular:'eb-garamond-latin-regular.ttf',
+ bold:'eb-garamond-latin-bold.ttf',
+ italic:'eb-garamond-latin-italic.ttf',
+ boldItalic:'eb-garamond-latin-bold-italic.ttf'
 };
-const fontBytes=(file:string)=>new Uint8Array(readFileSync(resolve(process.cwd(),'node_modules/@fontsource/eb-garamond/files',file)));
+const fontBytes=(file:string)=>new Uint8Array(readFileSync(resolve(process.cwd(),'src/assets/fonts',file)));
 
 describe('EB Garamond overlay fonts',()=>{
  it('selects all four bundled styles',()=>{
-  expect(overlayFontUrl({})).toContain('eb-garamond-latin-400-normal');
-  expect(overlayFontUrl({bold:true})).toContain('eb-garamond-latin-700-normal');
-  expect(overlayFontUrl({italic:true})).toContain('eb-garamond-latin-400-italic');
-  expect(overlayFontUrl({bold:true,italic:true})).toContain('eb-garamond-latin-700-italic');
+  expect(overlayFontUrl({})).toContain('eb-garamond-latin-regular.ttf');
+  expect(overlayFontUrl({bold:true})).toContain('eb-garamond-latin-bold.ttf');
+  expect(overlayFontUrl({italic:true})).toContain('eb-garamond-latin-italic.ttf');
+  expect(overlayFontUrl({bold:true,italic:true})).toContain('eb-garamond-latin-bold-italic.ttf');
  });
  it.each(Object.entries(files))('embeds %s into a valid PDF',async(_style,file)=>{
   const doc=await PDFDocument.create();doc.registerFontkit(fontkit);

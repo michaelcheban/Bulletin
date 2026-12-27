@@ -6,8 +6,8 @@ import {describe,expect,it} from 'vitest';
 import {exportEditedPdf} from '../src/editedPdf';
 import type {Mark} from '../src/nativeFormat';
 
-const fileByStyle=(style:{bold?:boolean;italic?:boolean})=>style.bold&&style.italic?'eb-garamond-latin-700-italic.woff2':style.bold?'eb-garamond-latin-700-normal.woff2':style.italic?'eb-garamond-latin-400-italic.woff2':'eb-garamond-latin-400-normal.woff2';
-const loadFont=async(style:{bold?:boolean;italic?:boolean})=>new Uint8Array(readFileSync(resolve(process.cwd(),'node_modules/@fontsource/eb-garamond/files',fileByStyle(style))));
+const fileByStyle=(style:{bold?:boolean;italic?:boolean})=>style.bold&&style.italic?'eb-garamond-latin-bold-italic.ttf':style.bold?'eb-garamond-latin-bold.ttf':style.italic?'eb-garamond-latin-italic.ttf':'eb-garamond-latin-regular.ttf';
+const loadFont=async(style:{bold?:boolean;italic?:boolean})=>new Uint8Array(readFileSync(resolve(process.cwd(),'src/assets/fonts',fileByStyle(style))));
 const baseMark=(id:string,overrides:Partial<Mark>={}):Mark=>({id,page:1,x:40,y:50,text:'Sunday worship — 12/20',size:18,color:'#221100',cover:false,width:360,...overrides});
 
 describe('edited PDF output',()=>{
