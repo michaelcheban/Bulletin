@@ -8,7 +8,7 @@ Browser-local release is deployed to https://rbc-bulletinprinting.pages.dev and 
 
 ## Implemented
 
-- Current validation after page-management work: all 168 automated tests passed under the two-worker cap, production build passed, and `npm audit --omit=dev` reports zero vulnerabilities. The editor’s add, duplicate, move, and delete controls passed a local browser workflow; the temporary blank test document was removed.
+- Current validation after layer naming: all 169 automated tests passed under the two-worker cap, production build passed, and `npm audit --omit=dev` reports zero vulnerabilities. The editor’s add, duplicate, move, delete, layer selection, and layer naming controls passed local browser workflows; the temporary documents and package fixtures were removed.
 
 - React/TypeScript/Vite application shell with Home, PDF Viewer, Editor, Print Center, Library, and Settings views.
 - PDF import validation (PDF type, 200 MB cap), source preservation in browser storage, distinct user guidance for password-protected versus malformed PDF import failures, PDF.js page render with stale-task cancellation and page-proxy cleanup, page navigation, actual-size/fit-width/fit-page zoom, page jump, rotation, fullscreen, text search, page metadata, and lazy nearby-page thumbnails.
@@ -29,6 +29,7 @@ Browser-local release is deployed to https://rbc-bulletinprinting.pages.dev and 
 - Production check set Booklet, 9 pages per sheet, right binding, and front sides; those Settings values survived reload and appeared in Print Center. Light appearance and the original Standard/2/left/both print defaults were restored; the synthetic blank document was deleted.
 - PDF.js loading tasks used for file import, native-package validation, and blank-page inspection now destroy their worker/document resources in a `finally` path, including when loading or inspection fails.
 - Production browser verification used two synthetic blank PDFs: the Templates filter showed only the marked record, an unmatched search showed the no-results state, and Clear filters restored both records. Both test records were deleted; the local Library returned to zero documents.
+- The page-scoped Layers panel selects overlays, persists user-assigned names through the native Bulletin package, and retains existing front/back ordering controls. Full locking, visibility toggles, and persistent group/ungroup controls remain outstanding.
 - Editor page management now adds a blank page, duplicates, deletes, and reorders pages; overlay page numbers and source-image references are remapped with page changes, duplicate overlays receive new ids, and the final page is protected. Five utility tests cover these behaviors.
 - Standard page selection; 2/4/6/9/16-up output with horizontal/vertical page order, margins, gutters, borders; left/right booklet binding with both/front/back sheet output and four-page padding; text-based blank-page skip.
 - Desktop shortcuts for opening, saving, Print Center, undo/redo, selected-overlay copy/paste/duplicate/delete, arrow-key movement, viewer search, and deselection; inputs and text areas keep their normal editing shortcuts.

@@ -49,6 +49,7 @@ const STORE='bulletin.documents.v1';
 const bytesToB64=(bytes:Uint8Array)=>{let s=''; for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode(...bytes.subarray(i,i+0x8000)); return btoa(s)};
 const b64ToBytes=(s:string)=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const safeFilename=(name:string)=>name.replace(/[\\/\x00-\x1f]/g,'_').slice(0,180)||'bulletin.pdf';
+const layerLabel=(mark:Mark,index:number)=>mark.name||(mark.imageData?mark.imageName||`Image ${index+1}`:mark.kind?`${mark.kind==='rect'?'Rectangle':'Line'} ${index+1}`:mark.text.trim().replace(/\s+/g,' ').slice(0,32)||`Text ${index+1}`);
 const saveBlob=(blob:Blob,name:string)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 const readStore=():Doc[]=>{try{return JSON.parse(localStorage.getItem(STORE)||'[]')}catch{return[]}};
 
@@ -219,7 +220,9 @@ export default function App(){
     </div>
     <div className="properties">
      <div className="panel-title">PROPERTIES</div>
+     <section className="layers-panel" aria-label="Layers"><div className="layers-heading"><b>Layers</b><span>{marks.filter(m=>m.page===page).length}</span></div>{marks.filter(m=>m.page===page).slice().reverse().map((mark,index)=><button key={mark.id} className={`layer-row ${selectedIds.includes(mark.id)?'chosen':''}`} aria-label={`Select layer ${layerLabel(mark,index)}`} aria-pressed={selectedIds.includes(mark.id)} onClick={()=>selectOnly(mark.id)}><span className="layer-dot" aria-hidden="true"/><span>{layerLabel(mark,index)}</span></button>)}{!marks.some(m=>m.page===page)&&<small className="layer-empty">Add or select an editable item to see it here.</small>}</section>
      {currentMark?<>
+      <label>Layer name<input aria-label="Layer name" maxLength={120} value={currentMark.name??layerLabel(currentMark,marks.filter(m=>m.page===page).findIndex(m=>m.id===currentMark.id))} onChange={e=>changeMarks(marks.map(m=>m.id===currentMark.id?{...m,name:e.target.value}:m))}/></label>
       {currentMark.imageData?<>
        <div className="image-property-name">{currentMark.imageName||'Inserted image'}</div>
        <button className="panel-action" onClick={()=>replaceImageInputRef.current?.click()}><ImagePlus size={15}/> Replace image</button>
