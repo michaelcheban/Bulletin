@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Upload, FileText, Printer, Library, Settings, Search, Download, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, RotateCcw, Undo2, Redo2, Plus, Trash2, Save, BookOpen, Pencil, X, Menu, Home, AlertCircle, Maximize2, Minimize2, ImagePlus } from 'lucide-react';
+import { Upload, FileText, Printer, Library, Settings, Search, Download, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, RotateCcw, Undo2, Redo2, Plus, Trash2, Save, BookOpen, Pencil, X, Menu, Home, AlertCircle, Maximize2, Minimize2, ImagePlus, Square, Minus, ArrowUpToLine, ArrowDownToLine } from 'lucide-react';
 import './viewer.css';
 import {recordChange,redoChange,undoChange} from './history';
 import {parseBulletin,serializeBulletin,type Mark} from './nativeFormat';
@@ -89,6 +89,8 @@ export default function App(){
  const toggleFullscreen=async()=>{if(document.fullscreenElement){await document.exitFullscreen()}else await viewerRef.current?.requestFullscreen?.()};
  const search=async()=>{if(!query.trim()||!pdfRef.current)return;setBusy(true);const found:any[]=[];try{for(let n=1;n<=count;n++){const p=await pdfRef.current.getPage(n),tc=await p.getTextContent(),items=tc.items as any[];const text=items.map(i=>i.str).join(' ');if(text.toLowerCase().includes(query.toLowerCase()))found.push({page:n,text:items.filter(i=>i.str.toLowerCase().includes(query.toLowerCase())).map(i=>i.str).join(' · ')})}setHits(found);if(found[0])setPage(found[0].page);setNotice(found.length?`${found.length} matching page${found.length===1?'':'s'}`:'No matches found')}finally{setBusy(false)}};
  const addText=()=>{if(!canvasRef.current||!doc)return;const w=canvasRef.current.clientWidth;const m:Mark={id:crypto.randomUUID(),page,x:Math.round(w*.12/zoom),y:Math.round(canvasRef.current.height/zoom*.4),text:'Double-click to edit',size:16,color:'#171717',cover:false,width:260,bold:false,italic:false};changeMarks([...marks,m]);setSelected(m.id);setEditMode(true)};
+ const addShape=(kind:'rect'|'line')=>{if(!canvasRef.current||!doc)return;const m:Mark={id:crypto.randomUUID(),page,x:Math.round(canvasRef.current.width/zoom*.18),y:Math.round(canvasRef.current.height/zoom*.38),text:'',size:kind==='line'?2:72,color:'#286c4b',cover:false,width:kind==='line'?240:180,height:kind==='line'?2:72,kind};changeMarks([...marks,m]);setSelected(m.id);setEditMode(false)};
+ const changeLayer=(direction:'front'|'back')=>{if(!selected)return;const from=marks.findIndex(m=>m.id===selected);if(from<0)return;const next=[...marks],item=next.splice(from,1)[0];if(direction==='front')next.push(item);else next.unshift(item);changeMarks(next)};
  const replaceSourceRun=(run:SourceRun)=>{const m:Mark={id:crypto.randomUUID(),page,x:run.x,y:run.y,text:run.text,size:run.size,color:'#171717',cover:true,width:Math.max(40,run.pdfWidth+12),bold:run.bold,italic:run.italic};changeMarks([...marks,m]);setSelected(m.id);setEditMode(false)};
  const readImageFile=async(file:File)=>{if(!['image/png','image/jpeg'].includes(file.type)){throw new Error('Choose a PNG or JPEG image.')}if(file.size>20*1024*1024)throw new Error('Images must be 20 MB or smaller.');const bitmap=await createImageBitmap(file);try{if(bitmap.width<1||bitmap.height<1||bitmap.width*bitmap.height>40000000)throw new Error('Image dimensions must be no larger than 40 megapixels.');return{imageData:bytesToB64(new Uint8Array(await file.arrayBuffer())),imageMime:file.type as 'image/png'|'image/jpeg',aspect:bitmap.width/bitmap.height}}finally{bitmap.close()}};
  const addImage=async(file:File)=>{try{if(!canvasRef.current)return;const image=await readImageFile(file),width=Math.min(220,canvasRef.current.width/zoom*.42),height=width/image.aspect,m:Mark={id:crypto.randomUUID(),page,x:Math.round(canvasRef.current.width/zoom*.12),y:Math.round(canvasRef.current.height/zoom*.35),text:'',size:height,color:'#171717',cover:false,width,height,imageData:image.imageData,imageMime:image.imageMime,imageName:file.name.slice(0,256)};changeMarks([...marks,m]);setSelected(m.id);setEditMode(false);setNotice(`Added ${file.name}`)}catch(error){setNotice(error instanceof Error?error.message:'Could not read image.')}};
@@ -151,6 +153,8 @@ export default function App(){
      <button className={`editor-tool ${editMode?'chosen':''}`} onClick={()=>setEditMode(true)}><span>T</span>Text</button>
      <button className="editor-tool" onClick={addText}><span>＋</span>Add text</button>
      <button className="editor-tool" onClick={()=>imageInputRef.current?.click()}><ImagePlus size={16}/>Image</button>
+     <button className="editor-tool" onClick={()=>addShape('rect')}><Square size={16}/>Rectangle</button>
+     <button className="editor-tool" onClick={()=>addShape('line')}><Minus size={16}/>Line</button>
      <input ref={imageInputRef} type="file" accept="image/png,image/jpeg" hidden onChange={e=>{const file=e.target.files?.[0];if(file)void addImage(file);e.target.value=''}}/>
      <input ref={replaceImageInputRef} type="file" accept="image/png,image/jpeg" hidden onChange={e=>{const file=e.target.files?.[0];if(file)void replaceImage(file);e.target.value=''}}/>
      <div className="tool-help">Click highlighted source text to replace it. Drag text and image overlays; use the corner grip to resize.</div>
@@ -159,8 +163,8 @@ export default function App(){
      <div className="page-wrap" onClick={handleCanvasClick}>
       <canvas ref={canvasRef}/>
       {!editMode&&!showOriginal&&sourceRuns.map(run=><button key={run.id} className="source-run" title={`Select: ${run.text}`} aria-label={`Edit source text: ${run.text}`} style={{left:run.left,top:run.top,width:run.width,height:Math.max(run.height,12)}} onClick={e=>{e.stopPropagation();replaceSourceRun(run)}}/>)}
-      {comparisonOverlays(marks.filter(m=>m.page===page),showOriginal).map(m=><div key={m.id} className={`mark ${m.imageData?'image-mark':''} ${selected===m.id?'selected':''}`} style={{left:m.x*zoom,top:m.y*zoom,width:m.width*zoom,height:m.imageData?(m.height??m.size)*zoom:undefined,fontSize:m.size*zoom,color:m.imageData?'transparent':m.color,fontWeight:m.bold?700:400,fontStyle:m.italic?'italic':'normal'}} onPointerDown={e=>startMarkDrag(e,m)} onPointerMove={moveMarkDrag} onPointerUp={endMarkDrag} onPointerCancel={endMarkDrag}>
-       {m.imageData?<img src={`data:${m.imageMime};base64,${m.imageData}`} alt={m.imageName||'Inserted image'} draggable={false}/>:m.text}
+      {comparisonOverlays(marks.filter(m=>m.page===page),showOriginal).map(m=><div key={m.id} className={`mark ${m.imageData?'image-mark':''} ${m.kind==='rect'?'shape-rect':''} ${m.kind==='line'?'shape-line':''} ${selected===m.id?'selected':''}`} style={{left:m.x*zoom,top:m.y*zoom,width:m.width*zoom,height:m.kind||m.imageData?(m.height??m.size)*zoom:undefined,fontSize:m.size*zoom,color:m.imageData||m.kind?'transparent':m.color,background:m.kind?m.color:undefined,fontWeight:m.bold?700:400,fontStyle:m.italic?'italic':'normal',zIndex:marks.findIndex(mark=>mark.id===m.id)+1}} onPointerDown={e=>startMarkDrag(e,m)} onPointerMove={moveMarkDrag} onPointerUp={endMarkDrag} onPointerCancel={endMarkDrag}>
+       {m.imageData?<img src={`data:${m.imageMime};base64,${m.imageData}`} alt={m.imageName||'Inserted image'} draggable={false}/>:m.kind==='line'?null:m.kind==='rect'?null:m.text}
        {selected===m.id&&<button className="resize-handle" type="button" aria-label={m.imageData?'Resize image':'Resize text block'} title="Drag to resize" onPointerDown={e=>startResize(e,m)} onPointerMove={moveResize} onPointerUp={endResize} onPointerCancel={endResize} onKeyDown={e=>{if(e.key==='ArrowRight'){e.preventDefault();resizeByKeyboard(m,10)}else if(e.key==='ArrowLeft'){e.preventDefault();resizeByKeyboard(m,-10)}}}/>}
       </div>)}
      </div>
@@ -173,6 +177,11 @@ export default function App(){
        <button className="panel-action" onClick={()=>replaceImageInputRef.current?.click()}><ImagePlus size={15}/> Replace image</button>
        <label>Width<input type="number" min="1" value={Math.round(currentMark.width)} onChange={e=>setImageDimension(currentMark,'width',Number(e.target.value))}/></label>
        <label>Height<input type="number" min="1" value={Math.round(currentMark.height??currentMark.size)} onChange={e=>setImageDimension(currentMark,'height',Number(e.target.value))}/></label>
+      </>:currentMark.kind?<>
+       <div className="image-property-name">{currentMark.kind==='rect'?'Rectangle':'Line'}</div>
+       <label>Color<input type="color" value={currentMark.color} onChange={e=>changeMarks(marks.map(m=>m.id===currentMark.id?{...m,color:e.target.value}:m))}/></label>
+       <label>Width<input type="number" min="1" value={Math.round(currentMark.width)} onChange={e=>changeMarks(marks.map(m=>m.id===currentMark.id?{...m,width:Math.max(1,Number(e.target.value))}:m))}/></label>
+       <label>Height<input type="number" min="1" value={Math.round(currentMark.height??currentMark.size)} onChange={e=>changeMarks(marks.map(m=>m.id===currentMark.id?{...m,height:Math.max(1,Number(e.target.value)),size:Math.max(1,Number(e.target.value))}:m))}/></label>
       </>:<>
        <label>Text<textarea value={currentMark.text} onChange={e=>changeMarks(marks.map(m=>m.id===currentMark.id?{...m,text:e.target.value}:m))}/></label>
        <label>Font size<input type="number" min="6" max="96" value={currentMark.size} onChange={e=>changeMarks(marks.map(m=>m.id===currentMark.id?{...m,size:Number(e.target.value)}:m))}/></label>
@@ -183,6 +192,8 @@ export default function App(){
        <label className="checkline"><input type="checkbox" checked={currentMark.cover} onChange={e=>changeMarks(marks.map(m=>m.id===currentMark.id?{...m,cover:e.target.checked}:m))}/> Cover original text</label>
       </>}
       <div className="coord">Page {currentMark.page} · X {Math.round(currentMark.x)} · Y {Math.round(currentMark.y)}</div>
+      <button className="panel-action" onClick={()=>changeLayer('front')}><ArrowUpToLine size={15}/> Bring to front</button>
+      <button className="panel-action" onClick={()=>changeLayer('back')}><ArrowDownToLine size={15}/> Send to back</button>
      </>:<div className="no-selection"><Pencil size={19}/><p>Select a text block, add text, or insert an image.</p></div>}
      <div className="panel-rule"/>
      <button className="panel-action" onClick={()=>{updateDoc({marks});setNotice('Changes saved to this browser.')}}><Save size={15}/> Save changes</button>

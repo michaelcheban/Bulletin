@@ -21,6 +21,11 @@ export async function exportEditedPdf(sourceBytes:Uint8Array,marks:Mark[],fontLo
       page.drawImage(image,{x:mark.x,y:height-mark.y-(mark.height??mark.size),width:mark.width,height:mark.height??mark.size});
       continue;
     }
+    if(mark.kind==='rect'||mark.kind==='line'){
+      const boxHeight=mark.kind==='line'?Math.max(1,mark.height??mark.size):Math.max(1,mark.height??mark.size);
+      page.drawRectangle({x:mark.x,y:height-mark.y-boxHeight,width:mark.width,height:boxHeight,color:rgb(...hexRgb(mark.color))});
+      continue;
+    }
     if(mark.cover)page.drawRectangle({x:mark.x-3,y:height-mark.y-mark.size-3,width:mark.width,height:mark.size+8,color:rgb(1,1,1)});
     const key=(mark.bold?'b':'')+(mark.italic?'i':'');
     let entry=fonts.get(key);

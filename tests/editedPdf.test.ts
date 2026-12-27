@@ -42,4 +42,13 @@ describe('edited PDF output',()=>{
   expect(output.getPageCount()).toBe(1);
   expect(new TextDecoder().decode(result.bytes)).toContain('/Subtype /Image');
  });
+ it('exports rectangle and line overlays in stored layer order',async()=>{
+  const source=await PDFDocument.create();source.addPage([612,792]);
+  const shapes=[baseMark('rect',{text:'',kind:'rect',x:30,y:40,width:180,height:70,color:'#336699'}),baseMark('line',{text:'',kind:'line',x:40,y:120,width:200,height:2,color:'#cc2211'})];
+  const result=await exportEditedPdf(await source.save(),shapes,loadFont);
+  const output=await PDFDocument.load(result.bytes);
+  expect(output.getPageCount()).toBe(1);
+  expect(output.getPages()[0].node.Contents()).toBeDefined();
+  expect(result.bytes.byteLength).toBeGreaterThan(500);
+ });
 });

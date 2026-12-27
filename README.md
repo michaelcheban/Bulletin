@@ -5,7 +5,7 @@
 ## Features
 
 - Import and view PDF files, browse lazy page thumbnails, jump to pages, rotate, fit/zoom, and search extracted text. Same-style text fragments on a visual line are grouped for source replacement while separated columns and font styles remain distinct.
-- Select extracted text runs for fixed-position replacement overlays, add text blocks and PNG/JPEG image overlays, drag and resize overlays, replace images, edit text/size/color/width and EB Garamond regular/bold/italic styling, compare against the untouched source page, and undo/redo up to 50 changes. Use the selected overlay’s corner grip or arrow keys to adjust its width. Cover the source region before exporting when needed.
+- Select extracted text runs for fixed-position replacement overlays, add text blocks, PNG/JPEG images, rectangles, and lines, drag and resize overlays, replace images, adjust text and shape colors/sizes, reorder overlays in front of or behind other overlays, compare against the untouched source page, and undo/redo up to 50 changes. Use the selected overlay’s corner grip or arrow keys to adjust its width. Cover the source region before exporting when needed.
 - Print Center applies saved overlays before page-range filtering and layout imposition, so print-ready output includes the current edits.
 - Save up to ten local overlay recovery versions per document and restore a saved state from the editor.
 - Mark a local PDF and its current overlays as a reusable template, then create an independent copy for the next bulletin.
@@ -17,7 +17,7 @@
 
 The hosted browser-local instance is available at [rbc-bulletinprinting.pages.dev](https://rbc-bulletinprinting.pages.dev). It stores documents in the current browser and does not have cloud document routes enabled.
 
-The editor currently adds overlays. It does not convert every original PDF text run, vector, and image into individually editable objects. Covering source content is an overlay, not secure redaction. The UI warns that edited output preserves original content beneath the overlay. Some complex PDFs, unusual fonts, annotations, or transparency may not match a professional PDF editing suite. Always inspect an exported PDF before printing.
+The editor currently adds overlays. It does not convert every original PDF text run, vector, and image into individually editable objects. Overlay ordering does not change the original PDF's internal objects. Covering source content is an overlay, not secure redaction. The UI warns that edited output preserves original content beneath the overlay. Some complex PDFs, unusual fonts, annotations, or transparency may not match a professional PDF editing suite. Always inspect an exported PDF before printing.
 
 ## Stack
 
