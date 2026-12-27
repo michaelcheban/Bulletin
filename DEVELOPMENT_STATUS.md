@@ -20,7 +20,7 @@ Browser-local release is deployed to https://rbc-bulletinprinting.pages.dev and 
 - Print Center applies current saved overlay edits before page filtering, n-up layout, and booklet imposition; unit tests verify the print-source branch.
 - Pages Function with Access JWT signature/issuer/audience validation and per-subject D1/R2-scoped list/upload/download/delete operations; tests reject missing Access assertions and missing bindings.
 - D1 migration, Wrangler bindings, Git ignore rules, MIT license, documentation, and booklet/range/byte-copy unit tests.
-- Reference inspection: 3 pages, 1008 × 612 pt; first 2 are spreads, page 3 has no extractable text; EB Garamond regular/bold/italic/bold-italic embedded; 16 image placements including soft masks.
+- Reference inspection: 3 pages, 1008 × 612 pt; first 2 are spreads, page 3 has no extractable text; EB Garamond regular/bold/italic/bold-italic embedded; 16 image placements and 16 corresponding soft masks.
 
 ## Still required for complete goal
 
@@ -46,6 +46,7 @@ Browser-local release is deployed to https://rbc-bulletinprinting.pages.dev and 
 - `npm test`: 101 tests passed with a two-worker cap after adding shape/package/export coverage. `npm run build` passed. The local UI smoke test inserted rectangle and line overlays, verified properties/layer controls, exported the document, and rendered the resulting PDF to confirm shape pixels; its synthetic fixture was removed from browser storage afterward. A prior local UI smoke test imported a synthetic 10-page PDF, selected odd pages and 9-up vertical order with borders, then exported one sheet; `pdfinfo` confirmed 1 output page and `pdftotext -layout` confirmed pages 1, 3, 5, 7, and 9 in vertical order. Browser checks also confirmed edited print output, local persistence/version recovery, template copies, and shortcut navigation. Production Home and Print Center rendered at 1280 px; Home and PDF Viewer rendered at 390 px without horizontal overflow. The mobile viewport metrics were 390 px document width for a 390 px viewport.
 - `npm run build`: passed after dynamic PDF engine splitting. PDF.js/pdf-lib are deferred from the app-shell bundle.
 - Browser check: imported the reference, verified page metadata and search, selected a source date run, applied a covered replacement, exported an edited PDF, and generated booklet output.
+- Actual reference acceptance check: confirmed source is unencrypted, 3 pages at 1008 × 612 pt, four font entries, 16 image placements and 16 soft masks, and 577 words. The unchanged app export was SHA-256 byte-identical. Replaced one source text run in a local copy with synthetic test text and exported it: all original words retained their exact extracted coordinates across pages, an untouched spread rendered pixel-identically, and the edited page's rendered difference was confined to the selected source region. The local library copy and generated test files were deleted after verification.
 - Browser check: editor supports undo and redo, and a dragged text block changes its stored page coordinates.
 - Automated checks cover image overlay package validation and PNG PDF embedding, source bold/italic inference, text-run grouping across gaps/styles/baselines, and local version snapshot isolation, retention, and restoration.
 - `npm audit`: 0 vulnerabilities.
