@@ -3,3 +3,4 @@
 @media(max-width:1000px){.right-panel{display:none}.viewer-layout{grid-template-columns:65px minmax(250px,1fr)}.editor-layout{grid-template-columns:75px minmax(240px,1fr) 200px}.print-grid{grid-template-columns:1fr}.print-preview{display:none}.content{padding-left:22px;padding-right:22px}}
 .source-run{position:absolute;z-index:2;padding:0;margin:0;border:1px solid transparent;background:transparent;cursor:text}.source-run:hover,.source-run:focus-visible{border:1px solid #238457;background:#42a87518;outline:0}
 .mark{cursor:grab;touch-action:none;user-select:none}.mark.selected{cursor:grabbing}
+.resize-handle{position:absolute;right:-5px;bottom:-5px;width:11px;height:11px;padding:0;border:2px solid #fff;border-radius:2px;background:#28734f;box-shadow:0 0 0 1px #28734f;cursor:nwse-resize;touch-action:none;z-index:4}
