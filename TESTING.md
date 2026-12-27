@@ -12,6 +12,8 @@ PDF.js TextLayer supplies a transparent, selectable text layer over the rendered
 
 PDF viewer control tests cover custom zoom commit bounds of 25% to 250%, invalid input fallback, and clockwise/counterclockwise rotation wraparound. The live custom zoom field and both rotation directions have not yet been rechecked after this follow-up.
 
+Production check for `e549b19`: custom zoom accepted 145% and changed the canvas to 887.4 × 1148.4 px. Counterclockwise rotation changed it to 1148.4 × 887.4 px; clockwise rotation restored 887.4 × 1148.4 px. At 390 × 844, the mobile viewer retained a 390 px viewport, 375 px document width (vertical scrollbar), accessible zoom input, and selectable text layer. The viewport override was reset.
+
 Production check for `dc4006a`: imported a generated three-page PDF containing one blank page, one raster-only page, and one vector-only page. With blank-page skipping on, Print Center produced two output pages; `pdfinfo` confirmed two Letter pages and `pdfimages -list` confirmed the raster survived. The synthetic document and downloaded output were deleted afterward. The deployed page also loaded at 390 × 844 and 1280 × 900 without horizontal overflow.
 
 Local startup smoke check: `npm run dev -- --host 127.0.0.1` became ready on port 5173; the app page and `/src/main.tsx` both returned HTTP 200. The Vite process was stopped after the check.
