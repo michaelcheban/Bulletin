@@ -19,7 +19,7 @@ export function parseSettings(raw:string|null):Settings{
    defaultPagesPerSheet:([2,4,6,9,16] as number[]).includes(value.defaultPagesPerSheet)?value.defaultPagesPerSheet as PrintOptions['pagesPerSheet']:DEFAULT_SETTINGS.defaultPagesPerSheet,
    defaultBookletBinding:value.defaultBookletBinding==='right'?'right':'left',
    defaultBookletSides:value.defaultBookletSides==='front'||value.defaultBookletSides==='back'?value.defaultBookletSides:DEFAULT_SETTINGS.defaultBookletSides,
-   defaultStandardPaper:(['source','letter','legal','a4','tabloid','custom'] as string[]).includes(value.defaultStandardPaper)?value.defaultStandardPaper as StandardPaper:DEFAULT_SETTINGS.defaultStandardPaper,
+   defaultStandardPaper:(['source','letter','legal','a3','a4','a5','tabloid','custom'] as string[]).includes(value.defaultStandardPaper)?value.defaultStandardPaper as StandardPaper:DEFAULT_SETTINGS.defaultStandardPaper,
    defaultStandardOrientation:(['auto','portrait','landscape'] as string[]).includes(value.defaultStandardOrientation)?value.defaultStandardOrientation as PrintOrientation:DEFAULT_SETTINGS.defaultStandardOrientation,
    defaultStandardScale:(['actual','fit','shrink','custom'] as string[]).includes(value.defaultStandardScale)?value.defaultStandardScale as StandardScale:DEFAULT_SETTINGS.defaultStandardScale
   };

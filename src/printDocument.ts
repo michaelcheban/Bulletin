@@ -2,7 +2,7 @@ import {bookletPairs,parsePageRange} from './pdfOps';
 
 export type PrintLayout='Standard'|'Already arranged spread'|'Multiple pages per sheet'|'Booklet';
 export type StandardScale='actual'|'fit'|'shrink'|'custom';
-export type StandardPaper='source'|'letter'|'legal'|'a4'|'tabloid'|'custom';
+export type StandardPaper='source'|'letter'|'legal'|'a3'|'a4'|'a5'|'tabloid'|'custom';
 export type PrintOrientation='auto'|'portrait'|'landscape';
 export type PrintOptions={
   layout:PrintLayout;
@@ -39,7 +39,7 @@ export function gridDimensions(pages:PrintOptions['pagesPerSheet']):{columns:num
   switch(pages){case 2:return{columns:2,rows:1};case 4:return{columns:2,rows:2};case 6:return{columns:3,rows:2};case 9:return{columns:3,rows:3};case 16:return{columns:4,rows:4}}
 }
 
-const PAPER_POINTS:Record<Exclude<StandardPaper,'source'|'custom'>,[number,number]>={letter:[612,792],legal:[612,1008],a4:[595.28,841.89],tabloid:[792,1224]};
+const PAPER_POINTS:Record<Exclude<StandardPaper,'source'|'custom'>,[number,number]>={letter:[612,792],legal:[612,1008],a3:[841.89,1190.55],a4:[595.28,841.89],a5:[419.53,595.28],tabloid:[792,1224]};
 export function standardTargetSize(sourceWidth:number,sourceHeight:number,paper:StandardPaper='source',orientation:PrintOrientation='auto',customSize:[number,number]=[612,792]):[number,number]{
   const sourceLandscape=sourceWidth>sourceHeight;
   if(paper==='source'){

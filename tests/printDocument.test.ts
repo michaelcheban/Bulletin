@@ -39,6 +39,8 @@ describe('standard paper scaling',()=>{
  it('uses automatic orientation and supported paper dimensions',()=>{
   expect(standardTargetSize(1008,612,'letter','auto')).toEqual([792,612]);
   expect(standardTargetSize(612,1008,'legal','auto')).toEqual([612,1008]);
+  expect(standardTargetSize(1008,612,'a3','auto')).toEqual([1190.55,841.89]);
+  expect(standardTargetSize(600,900,'a5','portrait')).toEqual([419.53,595.28]);
   expect(standardTargetSize(1008,612,'source','portrait')).toEqual([612,1008]);
   expect(standardTargetSize(600,900,'custom','landscape',[500,800])).toEqual([800,500]);
  });
