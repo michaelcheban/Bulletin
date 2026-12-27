@@ -11,8 +11,16 @@ describe('PDF image placement extraction',()=>{
   const list={fnArray:[OPS.transform,OPS.paintImageXObject],argsArray:[[72,0,0,72,270.75,32.4],['image-2',144,144]]};
   expect(collectImagePlacements(list,OPS,1008,612)).toEqual([{id:'image-2',x:270.75,y:507.6,width:72,height:72,rotation:0}]);
  });
- it('skips rotated, flipped, and clipped image placements it cannot reproduce safely',()=>{
+ it('skips rotated, flipped, and out-of-page image placements it cannot reproduce safely',()=>{
   const list={fnArray:[OPS.transform,OPS.paintImageXObject,OPS.restore,OPS.transform,OPS.paintImageXObject,OPS.restore,OPS.transform,OPS.paintImageXObject],argsArray:[[[0,1,-1,0,100,100]],['rotated'],[],[[-30,0,0,20,200,100]],['flipped'],[],[[20,0,0,20,390,100]],['clipped']]};
   expect(collectImagePlacements(list,OPS,400,600)).toEqual([]);
+ });
+ it('skips images under a PDF clip path until the graphics state is restored',()=>{
+  const list={fnArray:[OPS.save,5,6,OPS.transform,OPS.paintImageXObject,OPS.restore,OPS.transform,OPS.paintImageXObject],argsArray:[[],[],[],[[30,0,0,30,20,40]],['clipped'],[],[[30,0,0,30,80,40]],['visible']]};
+  expect(collectImagePlacements(list,{...OPS,clip:5,endPath:6},400,600)).toEqual([{id:'visible',x:80,y:530,width:30,height:30,rotation:0}]);
+ });
+ it('keeps a parent clip active when restoring a nested graphics state',()=>{
+  const list={fnArray:[5,6,OPS.save,OPS.transform,OPS.paintImageXObject,OPS.restore,OPS.transform,OPS.paintImageXObject],argsArray:[[],[],[],[[30,0,0,30,20,40]],['clipped-nested'],[],[[30,0,0,30,80,40]],['clipped-parent']]};
+  expect(collectImagePlacements(list,{...OPS,clip:5,endPath:6},400,600)).toEqual([]);
  });
 });
