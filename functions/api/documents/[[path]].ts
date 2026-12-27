@@ -1,16 +1,15 @@
 /// <reference types="@cloudflare/workers-types" />
-import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { verifyAccessIdentity } from './access';
 import { boundedUploadBody, MAX_DOCUMENT_BYTES, UploadBodyError } from './upload';
 interface Env { DB: D1Database; DOCUMENTS: R2Bucket; ACCESS_TEAM_DOMAIN: string; ACCESS_AUD: string }
-let jwks: ReturnType<typeof createRemoteJWKSet> | undefined;
 const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
 const safeName=(s:string)=>s.replace(/[\\/"\x00-\x1f]/g,'_').slice(0,180)||'bulletin.pdf';
 
 export const onRequest: PagesFunction<Env> = async ({request,env,params})=>{
  if(!env.ACCESS_TEAM_DOMAIN||!env.ACCESS_AUD||!env.DB||!env.DOCUMENTS)return json({error:'Cloud storage is not configured'},503);
  const token=request.headers.get('cf-access-jwt-assertion');if(!token)return json({error:'Authentication required'},401);
- const team=env.ACCESS_TEAM_DOMAIN.replace(/^https?:\/\//,'').replace(/\/$/,'');let owner:string;
- try{jwks??=createRemoteJWKSet(new URL(`https://${team}/cdn-cgi/access/certs`));const {payload}=await jwtVerify(token,jwks,{issuer:`https://${team}`,audience:env.ACCESS_AUD});if(typeof payload.sub!=='string'||!payload.sub)return json({error:'Invalid identity'},401);owner=payload.sub}catch{return json({error:'Authentication failed'},401)}
+ let owner:string;
+ try{owner=await verifyAccessIdentity(token,env.ACCESS_TEAM_DOMAIN,env.ACCESS_AUD)}catch{return json({error:'Authentication failed'},401)}
  try{
   const id=Array.isArray(params.path)?params.path.join('/'):String(params.path||'');
   if(request.method==='GET'&&!id){const rows=await env.DB.prepare('SELECT id,name,size_bytes,created_at,updated_at FROM documents WHERE owner=? ORDER BY updated_at DESC').bind(owner).all();return json({documents:rows.results});}
