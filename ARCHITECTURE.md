@@ -6,6 +6,8 @@
 
 Coordinates for text overlays are stored in PDF point units from the top-left of the rendered page. Export converts the vertical coordinate to PDF's bottom-left origin. Unrelated source page content is not reflowed.
 
+The editor extracts current-page text runs and presents a transparent hit target over each run. Selecting one creates an editable overlay at its extracted coordinates and enables a cover rectangle. New and selected overlays can be moved by drag/drop. Each text, width, color, position, add, or remove change is checkpointed in a bounded 50-entry undo/redo history.
+
 ## Persistence
 
 The browser stores each source PDF as base64 and overlay metadata in localStorage. This supports offline use without a server, but browser quota limits can be reached for large documents. `.bulletin` files are JSON packages containing the source bytes and overlay model. Cloud storage is optional and separate.

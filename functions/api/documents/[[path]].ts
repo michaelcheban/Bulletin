@@ -1,3 +1,4 @@
+/// <reference types="@cloudflare/workers-types" />
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 interface Env { DB: D1Database; DOCUMENTS: R2Bucket; ACCESS_TEAM_DOMAIN: string; ACCESS_AUD: string }
 let jwks: ReturnType<typeof createRemoteJWKSet> | undefined;

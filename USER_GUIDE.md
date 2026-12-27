@@ -6,7 +6,7 @@ Choose **Open PDF** or **Import a bulletin**. Use the left thumbnails and page a
 
 ## Edit text overlays
 
-Open **Edit**, choose **Add text**, then click the desired page position. Edit the text, size, color, and width in Properties. Turn on **Cover original text** to place a white rectangle under the new text. This is visual covering only; the original text remains in the PDF data and can still be extracted. Export and inspect the PDF before sharing or printing. Original objects are not automatically shifted.
+Open **Edit** and click a highlighted source text run to replace it at the same location. Choose **Add text** and click the page to add a new block. Drag an overlay to move it. Edit text, size, color, and width in Properties. Use Undo/Redo for up to 50 recent changes. Turn on **Cover original text** to place a white rectangle under the replacement. This is visual covering only; the original text remains in the PDF data and can still be extracted. Export and inspect the PDF before sharing or printing. Original objects are not automatically shifted.
 
 ## Print preparation
 

@@ -9,7 +9,7 @@ ACCESS_AUD = ""
 [[d1_databases]]
 binding = "DB"
 database_name = "bulletin"
-database_id = "SET_AFTER_D1_CREATION"
+database_id = "c02e8652-8bc0-42c8-8ea7-b8a1ce0749b0"
 migrations_dir = "migrations"
 
 [[r2_buckets]]

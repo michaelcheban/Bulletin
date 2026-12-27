@@ -11,10 +11,10 @@ Functional local-first initial release, with a production build and focused auto
 - React/TypeScript/Vite application shell with Home, PDF Viewer, Editor, Print Center, Library, and Settings views.
 - PDF import validation (PDF type, 200 MB cap), source preservation in browser storage, PDF.js page render, thumbnails, page navigation, zoom, text search, and metadata display.
 - Untouched export path downloads the stored source bytes without rebuilding the PDF.
-- Fixed-position source text run selection plus overlay add/edit/style/cover/export; unrelated page coordinates are not reflowed. Overlay edits autosave to local browser storage.
+- Fixed-position source text run selection plus overlay add/edit/style/cover/export, drag move, and bounded undo/redo; unrelated page coordinates are not reflowed. Overlay edits autosave to local browser storage.
 - `.bulletin` JSON package export/import.
 - Standard page selection, 2/4-up output, booklet imposition with four-page padding, and text-based blank-page skip.
-- Pages Function with Access JWT signature/issuer/audience validation and per-subject D1/R2-scoped list/upload/download/delete operations.
+- Pages Function with Access JWT signature/issuer/audience validation and per-subject D1/R2-scoped list/upload/download/delete operations; tests reject missing Access assertions and missing bindings.
 - D1 migration, Wrangler bindings, Git ignore rules, MIT license, documentation, and booklet/range/byte-copy unit tests.
 - Reference inspection: 3 pages, 1008 × 612 pt; first 2 are spreads, page 3 has no extractable text; EB Garamond regular/bold/italic/bold-italic embedded; 16 image placements including soft masks.
 
@@ -24,7 +24,7 @@ Functional local-first initial release, with a production build and focused auto
 - Add or improve editor support for modifying original text/image/vector objects. Current editor adds text overlays; it is not the required full object conversion/editor.
 - Add undo/redo, drag/resize, source text highlight refinement, font embedding/missing-font handling, and comparison tooling.
 - Improve local persistence beyond localStorage limits, document versions/recovery, and template support.
-- Cloudflare account configuration remains pending: create D1/R2/Pages bindings, set Access variables and restrictions, deploy, and verify protected routes. The UI does not yet call the cloud API.
+- Cloudflare Pages project and D1 database/migration are created. R2 is waiting on Cloudflare checkout, which requires accepting terms and authorizing a payment method for recurring charges after free limits; nothing was submitted. Cloudflare Access is not configured, the site is not deployed, and the UI does not yet call the cloud API.
 - GitHub account publication remains pending: create public `Bulletin`, verify MIT/source/history privacy, push, and add automated GitHub checks.
 - Browser-based repeated-open memory test, responsive/accessibility review, and physical printer verification remain pending.
 
@@ -39,7 +39,8 @@ Functional local-first initial release, with a production build and focused auto
 
 ## Recent verification
 
-- `npm test`: 8 tests passed.
+- `npm test`: 14 tests passed.
 - `npm run build`: passed after dynamic PDF engine splitting. PDF.js/pdf-lib are deferred from the app-shell bundle.
 - Browser check: imported the reference, verified page metadata and search, selected a source date run, applied a covered replacement, exported an edited PDF, and generated booklet output.
+- Browser check: editor supports undo and redo, and a dragged text block changes its stored page coordinates.
 - `npm audit`: 0 vulnerabilities.
