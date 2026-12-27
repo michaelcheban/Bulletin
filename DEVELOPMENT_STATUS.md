@@ -115,3 +115,5 @@ Browser-local release is deployed to https://rbc-bulletinprinting.pages.dev and 
 - Editor history size estimates now include text, image, and custom-font payloads as well as PDF data, so large locally embedded assets are covered by the 128 MiB cap. Tests verify image/font payload weights and unique retained-state keys. Production browser verification of an actual local font file remains pending; the integrated browser offers no file-chooser setter.
 
 - Native-package custom-font validation now enforces the same 10 MB decoded-size cap as direct file upload, in addition to its TrueType/OpenType signature check. The boundary and malformed-signature tests pass within the 219-test suite.
+
+- Latest resource check found 23 GiB available RAM and 4.1 GiB swap in use. No Vite, Wrangler, or Vitest processes were left running by this work. Three temporary font/PDF trial artifacts under `/tmp` were removed; unrelated desktop and Kiwix processes were left untouched.
